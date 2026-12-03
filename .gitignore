@@ -6,3 +6,17 @@ output/**/*
 output/**/*.*
 !output/empty-file-so-git-can-see-directory.txt
 !output/_empty-file-so-git-can-see-directory.txt
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Dependencies
+package-lock.json
