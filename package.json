@@ -10,6 +10,7 @@
     "test:coverage": "jest --coverage"
   },
   "dependencies": {
+    "@open-pencil/drawio": "^0.17.0",
     "csv-parse": "^5.6.0",
     "js-yaml": "^4.1.0",
     "minimist": "^1.2.5"

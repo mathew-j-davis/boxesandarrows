@@ -233,14 +233,14 @@ class LatexRenderer extends RendererBase {
             }
         }
         
-        // Apply colors if specified
-        if (node.fillcolor) {
-            node_tikz['fill'] = this.styleHandler.registerColor(node.fillcolor);
+        // Apply colors if specified (map SVG property names to TikZ)
+        if (node.fill !== undefined) {
+            node_tikz['fill'] = this.styleHandler.registerColor(node.fill);
         }
-        if (node.edge_color) {
-            node_tikz['draw'] = this.styleHandler.registerColor(node.edge_color);
+        if (node.stroke !== undefined) {
+            node_tikz['draw'] = this.styleHandler.registerColor(node.stroke);
         }
-        if (node.textcolor) {
+        if (node.textcolor !== undefined) {
             node_tikz['text'] = this.styleHandler.registerColor(node.textcolor);
         }
         

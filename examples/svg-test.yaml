@@ -7,8 +7,8 @@ y: 1
 w: 3
 h: 1
 shape: diamond
-edge_color: "#0066cc"
-fill_color: "#e6f2ff"
+stroke: "#0066cc"
+fill: "#e6f2ff"
 textcolor: "#0066cc"
 ---
 type: node
@@ -19,8 +19,8 @@ y: 5
 w: 4
 h: 2
 shape: rectangle
-edge_color: "#006600"
-fill_color: "#e6ffe6"
+stroke: "#006600"
+fill: "#e6ffe6"
 ---
 type: node
 name: decision
@@ -30,8 +30,8 @@ y: 10
 w: 3
 h: 3
 shape: circle
-edge_color: "#cc6600"
-fill_color: "#fff2e6"
+stroke: "#cc6600"
+fill: "#fff2e6"
 ---
 type: node
 name: end
@@ -41,8 +41,8 @@ y: 15
 w: 3
 h: 1
 shape: diamond
-edge_color: "#cc0000"
-fill_color: "#ffe6e6"
+stroke: "#cc0000"
+fill: "#ffe6e6"
 textcolor: "#cc0000"
 ---
 type: edge

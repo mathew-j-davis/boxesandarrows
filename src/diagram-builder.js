@@ -61,6 +61,10 @@ class DiagramBuilder {
                 const SvgRenderer = require('./renderers/svg-renderer');
                 return new SvgRenderer(options);
 
+            case 'drawio':
+                const DrawioRenderer = require('./renderers/drawio-renderer');
+                return new DrawioRenderer(options);
+
             default:
                 console.warn(`Unknown renderer type: ${type}, falling back to LaTeX`);
                 throw new Error(`Unknown renderer type: ${type}`);

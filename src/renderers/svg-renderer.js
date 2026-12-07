@@ -98,6 +98,16 @@ class SvgRenderer extends RendererBase {
                 const labelY = nodeBottom + 20;
                 top = Math.max(top, labelY);
             }
+
+            // Account for custom shapes (embedded SVG icons) which may have content outside their bounds
+            if (node.shape === 'custom' && node.svg_shape) {
+                // Add extra margin for icon overhangs (icons may have paths that extend beyond viewBox)
+                const iconMargin = Math.max(width, height) * 0.2; // 20% of icon size
+                left = Math.min(left, nodeLeft - iconMargin);
+                right = Math.max(right, nodeRight + iconMargin);
+                bottom = Math.min(bottom, nodeTop - iconMargin);
+                top = Math.max(top, nodeBottom + iconMargin);
+            }
         }
 
         // Include edges in bounding box
@@ -136,8 +146,9 @@ class SvgRenderer extends RendererBase {
         const width = bbox.right - bbox.left + (2 * marginXPx);
         const height = bbox.top - bbox.bottom + (2 * marginYPx);
 
-        // Check if we should normalize to positive space (default: true)
-        const normalizeViewBox = page.normalize_viewbox !== false;
+        // Check if we should normalize to positive space (default: false)
+        // Only normalize when explicitly requested to avoid unwanted whitespace
+        const normalizeViewBox = page.normalize_viewbox === true;
         let offsetX = 0;
         let offsetY = 0;
 
@@ -246,24 +257,13 @@ ${svgDefs}
         }
 
         // 2. Apply node-specific attributes from CSV (these override style)
-        if (node.shape) {
-            node_svg.shape = node.shape;
-        }
-        if (node.rx !== undefined) {
-            node_svg.rx = node.rx;
-        }
-        if (node.ry !== undefined) {
-            node_svg.ry = node.ry;
-        }
-        if (node.fill_color) {
-            node_svg.fill = node.fill_color;
-        }
-        if (node.edge_color) {
-            node_svg.stroke = node.edge_color;
-        }
-        if (node.stroke_width !== undefined || node['stroke-width'] !== undefined) {
-            node_svg['stroke-width'] = node.stroke_width || node['stroke-width'];
-        }
+        // Generic: copy any SVG properties from node
+        const SVG_PROPERTIES = ['shape', 'rx', 'ry', 'fill', 'stroke', 'stroke-width'];
+        SVG_PROPERTIES.forEach(prop => {
+            if (node[prop] !== undefined) {
+                node_svg[prop] = node[prop];
+            }
+        });
 
         // 3. Extract final values with defaults
         const useCssClass = node.css_class || node['class'];
@@ -297,6 +297,66 @@ ${svgDefs}
                 ].join(' ');
                 shapeSvg = `<polygon points="${points}"
                     fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}" />`;
+                break;
+
+            case 'custom':
+                // Custom shape with embedded SVG
+                if (node.svg_shape) {
+                    // Extract href from svg_shape (e.g., <image href="./icons/icon.svg" ... />)
+                    const hrefMatch = node.svg_shape.match(/href=["']([^"']+)["']/);
+                    if (hrefMatch) {
+                        const href = hrefMatch[1];
+
+                        // Read and embed the SVG file content
+                        try {
+                            // Resolve path relative to current working directory
+                            const path = require('path');
+                            const svgPath = path.resolve(process.cwd(), href);
+                            const svgContent = fs.readFileSync(svgPath, 'utf8');
+
+                            // Extract content between <svg> tags and attributes
+                            const svgMatch = svgContent.match(/<svg[^>]*>(.*?)<\/svg>/s);
+                            const viewBoxMatch = svgContent.match(/viewBox=["']([^"']+)["']/);
+
+                            if (svgMatch) {
+                                const innerSvg = svgMatch[1];
+                                const viewBox = viewBoxMatch ? viewBoxMatch[1] : '0 0 24 24';
+
+                                // Parse viewBox to calculate transform
+                                const [vbX, vbY, vbWidth, vbHeight] = viewBox.split(/\s+/).map(Number);
+
+                                // Calculate scale to fit icon into target dimensions
+                                const scaleX = width / vbWidth;
+                                const scaleY = height / vbHeight;
+                                const scale = Math.min(scaleX, scaleY);
+
+                                // Calculate translation accounting for viewBox offset
+                                const translateX = left - (vbX * scale);
+                                const translateY = top - (vbY * scale);
+
+                                // Use <g> with transform instead of nested <svg> (works in <img> tags)
+                                shapeSvg = `<g transform="translate(${translateX},${translateY}) scale(${scale})">${innerSvg}</g>`;
+                            } else {
+                                // Fallback to rectangle if SVG parse fails
+                                console.warn(`Failed to parse SVG content from ${href}`);
+                                shapeSvg = `<rect x="${left}" y="${top}" width="${width}" height="${height}"
+                                    fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}" rx="${cornerRx}" ry="${cornerRy}" />`;
+                            }
+                        } catch (err) {
+                            console.warn(`Failed to read SVG file ${href}: ${err.message}`);
+                            // Fallback to rectangle
+                            shapeSvg = `<rect x="${left}" y="${top}" width="${width}" height="${height}"
+                                fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}" rx="${cornerRx}" ry="${cornerRy}" />`;
+                        }
+                    } else {
+                        // No href found, use svg_shape as-is but position it
+                        shapeSvg = `<g transform="translate(${left},${top})">${node.svg_shape}</g>`;
+                    }
+                } else {
+                    // No svg_shape defined, fall back to rectangle
+                    shapeSvg = `<rect x="${left}" y="${top}" width="${width}" height="${height}"
+                        fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}" rx="${cornerRx}" ry="${cornerRy}" />`;
+                }
                 break;
 
             case 'rectangle':
