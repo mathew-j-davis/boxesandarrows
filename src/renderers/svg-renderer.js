@@ -99,10 +99,11 @@ class SvgRenderer extends RendererBase {
                 const fontSize = labelAboveSvg['font-size'] || 14;
                 const lineHeight = labelAboveSvg['line-height'] || 1.2;
                 const yOffset = labelAboveSvg['y_offset'] !== undefined ? labelAboveSvg['y_offset'] : 9;
-                // y_offset is gap from baseline to node top
-                // Text extends above baseline by roughly fontSize
-                const baselineY = Number(nodeTop) - Number(yOffset);
-                const textTop = baselineY - Number(fontSize);
+                // y_offset is gap from node top to text bottom
+                // With dominant-baseline: middle, center = nodeTop - yOffset - fontSize/2
+                // Text top = center - fontSize/2
+                const centerY = Number(nodeTop) - Number(yOffset) - (Number(fontSize) / 2);
+                const textTop = centerY - (Number(fontSize) / 2);
                 bottom = Math.min(bottom, textTop);
             }
             if (node.label_below) {
@@ -114,11 +115,11 @@ class SvgRenderer extends RendererBase {
                 const fontSize = labelBelowSvg['font-size'] || 14;
                 const lineHeight = labelBelowSvg['line-height'] || 1.2;
                 const yOffset = labelBelowSvg['y_offset'] !== undefined ? labelBelowSvg['y_offset'] : 7;
-                // baseline = nodeBottom + yOffset + fontSize
-                // Estimate max 2 lines of text height from baseline downward
-                const baseline = Number(nodeBottom) + Number(yOffset) + Number(fontSize);
-                const textHeight = Number(fontSize) * lineHeight;
-                const textBottom = baseline + textHeight;
+                // y_offset is gap from node bottom to text top
+                // With dominant-baseline: middle, center = nodeBottom + yOffset + fontSize/2
+                // Text bottom = center + fontSize/2 (for single line)
+                const centerY = Number(nodeBottom) + Number(yOffset) + (Number(fontSize) / 2);
+                const textBottom = centerY + (Number(fontSize) * lineHeight);
                 top = Math.max(top, textBottom);
             }
 
@@ -437,11 +438,13 @@ ${svgDefs}
             if (fontWeight) styleAttr += ` font-weight="${fontWeight}"`;
             if (fontFamily) styleAttr += ` font-family="${fontFamily}"`;
 
-            // Position baseline above node
-            // y_offset is the gap in pixels from baseline to node top edge
+            // Position above node
+            // y_offset is gap from node top to text bottom
+            // With dominant-baseline: middle, y is the vertical center of text
+            // So: center = nodeTop - yOffset - fontSize/2
             const effectiveFontSize = Number(fontSize) || 14;
             const yOffset = labelAboveSvg['y_offset'] !== undefined ? labelAboveSvg['y_offset'] : 9;
-            const labelY = Number(top) - Number(yOffset);
+            const labelY = Number(top) - Number(yOffset) - (effectiveFontSize / 2);
             const textContent = this.renderMultiLineText(node.label_above, centerX, labelY, effectiveFontSize);
             labelsSvg += `\n      <text x="${centerX}" y="${labelY}" ${styleAttr}>${textContent}</text>`;
         }
@@ -464,15 +467,13 @@ ${svgDefs}
             if (fontFamily) styleAttr += ` font-family="${fontFamily}"`;
 
             // Position below node
-            // Assume text top aligned with node bottom, then:
-            // baseline = nodeBottom + yOffset + fontSize (baseline is below text top by fontSize)
+            // y_offset is gap from node bottom to text top
+            // With dominant-baseline: middle, y is the vertical center of text
+            // So: center = nodeBottom + yOffset + fontSize/2
             const effectiveFontSize = Number(fontSize) || 14;
             const yOffset = labelBelowSvg['y_offset'] !== undefined ? labelBelowSvg['y_offset'] : 7;
             const nodeBottom = Number(top) + Number(height);
-            const labelY = nodeBottom + Number(yOffset) + effectiveFontSize;
-
-            console.log(`SVG label_below ${node.name}: top=${top} height=${height} nodeBottom=${nodeBottom} yOffset=${yOffset} fontSize=${effectiveFontSize} labelY=${labelY}`);
-
+            const labelY = nodeBottom + Number(yOffset) + (effectiveFontSize / 2);
             const textContent = this.renderMultiLineText(node.label_below, centerX, labelY, effectiveFontSize);
             labelsSvg += `\n      <text x="${centerX}" y="${labelY}" ${styleAttr}>${textContent}</text>`;
         }

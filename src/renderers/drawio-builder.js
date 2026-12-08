@@ -141,6 +141,8 @@ class DrawioBuilder {
                     verticalAlign: node.labelAboveStyles?.verticalAlign || 'bottom',  // Bottom aligns baseline to cell bottom
                     fontSize: node.labelAboveStyles?.fontSize || '12',
                     fontColor: node.labelAboveStyles?.fontColor || '#666666',
+                    spacingTop: '0',
+                    spacingBottom: '0',
                     ...(node.labelAboveStyles?.fontStyle && { fontStyle: node.labelAboveStyles.fontStyle }),
                     ...(node.labelAboveStyles?.fontFamily && { fontFamily: node.labelAboveStyles.fontFamily }),
                     ...(node.labelAboveStyles?.spacing && { spacing: node.labelAboveStyles.spacing })
@@ -187,8 +189,6 @@ class DrawioBuilder {
         const labelY = Math.round(node.y + node.height + yOffset);
         const labelWidth = Math.round(node.width);
 
-        console.log(`DRAWIO label_below ${node.id}: x=${node.x} y=${node.y} height=${node.height} yOffset=${yOffset} (type=${typeof yOffset}) labelY=${labelY}`);
-
         const cell = {
             id: labelId,
             parent: '1',
@@ -206,6 +206,8 @@ class DrawioBuilder {
                     verticalAlign: node.labelBelowStyles?.verticalAlign || 'top',
                     fontSize: node.labelBelowStyles?.fontSize || '12',
                     fontColor: node.labelBelowStyles?.fontColor || '#666666',
+                    spacingTop: '0',
+                    spacingBottom: '0',
                     ...(node.labelBelowStyles?.fontStyle && { fontStyle: node.labelBelowStyles.fontStyle }),
                     ...(node.labelBelowStyles?.fontFamily && { fontFamily: node.labelBelowStyles.fontFamily }),
                     ...(node.labelBelowStyles?.spacing && { spacing: node.labelBelowStyles.spacing })

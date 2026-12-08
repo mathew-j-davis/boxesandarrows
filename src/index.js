@@ -139,26 +139,28 @@ async function main() {
         const outputPath = options.outputFile || 'output/diagram';
         await diagramBuilder.renderDiagram(outputPath);
 
-        // Check what actually got created
+        // Check what actually got created based on renderer type
         const fs = require('fs');
+        const renderer = options.renderer || 'latex';
         const texExists = fs.existsSync(`${outputPath}.tex`);
         const pdfExists = fs.existsSync(`${outputPath}.pdf`);
         const svgExists = fs.existsSync(`${outputPath}.svg`);
         const drawioExists = fs.existsSync(`${outputPath}.drawio`);
 
-        if (texExists && pdfExists) {
-            console.log(`✅ Diagram rendered to ${outputPath}.pdf`);
-        } else if (svgExists) {
-            console.log(`✅ SVG diagram created: ${outputPath}.svg`);
-        } else if (drawioExists) {
+        // Report based on what was requested
+        if (renderer === 'drawio' && drawioExists) {
             console.log(`✅ Draw.io diagram created: ${outputPath}.drawio`);
             console.log(`   Open in draw.io to view and edit`);
-        } else if (texExists) {
+        } else if (renderer === 'svg' && svgExists) {
+            console.log(`✅ SVG diagram created: ${outputPath}.svg`);
+        } else if (renderer === 'latex' && texExists && pdfExists) {
+            console.log(`✅ Diagram rendered to ${outputPath}.pdf`);
+        } else if (renderer === 'latex' && texExists) {
             console.log(`✅ LaTeX source created: ${outputPath}.tex`);
             console.log(`⚠️  PDF compilation failed - see error above`);
             console.log(`   You can still use the .tex file with Overleaf or compile manually`);
         } else {
-            console.log(`❌ Failed to create output files`);
+            console.log(`❌ Failed to create output file for renderer: ${renderer}`);
         }
     } catch (error) {
         console.error('Failed to build diagram:', error);
