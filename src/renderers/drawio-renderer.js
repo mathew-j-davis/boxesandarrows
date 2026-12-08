@@ -1,6 +1,4 @@
-const RendererBase = require('./renderer-base');
-const VectorLayoutEngine = require('../layout/vector-layout-engine');
-const SvgStyleHandler = require('../styles/svg-style-handler');
+const VectorRenderer = require('./vector-renderer');
 const DrawioBuilder = require('./drawio-builder');
 const DrawioStyleMapper = require('./drawio-style-mapper');
 
@@ -13,16 +11,11 @@ const DrawioStyleMapper = require('./drawio-style-mapper');
  * Uses the same LayoutEngine as SVGRenderer to ensure consistent
  * positioning across output formats.
  */
-class DrawioRenderer extends RendererBase {
+class DrawioRenderer extends VectorRenderer {
     constructor(options = {}) {
-        // Use same layout engine and style handler as SVG for consistency
-        const styleHandler = new SvgStyleHandler(options);
-        const layoutEngine = new VectorLayoutEngine(styleHandler, options);
-        super(layoutEngine, styleHandler, options);
+        super(options);  // VectorRenderer sets up layout, style handler, logging
 
         this.styleMapper = new DrawioStyleMapper();
-        this.verbose = options.verbose || false;
-        this.log = this.verbose ? console.log.bind(console) : () => {};
 
         // Canvas margins for draw.io output
         this.CANVAS_MARGIN_X = 50;
@@ -30,15 +23,24 @@ class DrawioRenderer extends RendererBase {
     }
 
     /**
-     * Merge vector properties with format-specific overrides
-     * @param {Object} style - Style object with vector, svg, and drawio properties
-     * @returns {Object} Object with merged svg and drawio properties
+     * @returns {string} Format name for style merging
      */
-    _mergeVectorStyle(style) {
+    getFormatName() {
+        return 'drawio';
+    }
+
+    /**
+     * Override to merge both svg and drawio properties for style mapper
+     * The style mapper needs access to both format variants
+     * @param {Object} style - Style object with vector, svg, and drawio properties
+     * @returns {Object} Object with both svg and drawio merged properties
+     */
+    _mergeVectorStyleForMapper(style) {
         const vector = style.vector || {};
-        const svg = { ...vector, ...(style.svg || {}) };
-        const drawio = { ...vector, ...(style.drawio || {}) };
-        return { svg, drawio };
+        return {
+            svg: { ...vector, ...(style.svg || {}) },
+            drawio: { ...vector, ...(style.drawio || {}) }
+        };
     }
 
     /**
@@ -155,26 +157,32 @@ class DrawioRenderer extends RendererBase {
         // Use node.style (which is the style stack/branch) like SVG renderer does
         // Fallback to css_class if style is not set
         const nodeProperties = node._dynamicProperties || [];
-        const styleBranch = node.style || node.css_class || 'base';
+        const styleBranch = this._resolveStyleBranch(node);
 
         // Get node object style
         const nodeStyle = this.styleHandler.getStyleBranchAndModify(styleBranch, 'node.object', nodeProperties);
-        const { svg: nodeSvg, drawio: nodeDrawio } = this._mergeVectorStyle(nodeStyle);
+        const { svg: nodeSvg, drawio: nodeDrawio } = this._mergeVectorStyleForMapper(nodeStyle);
 
         // Map shape styles
         const dimensions = { width: width, height: height };
         const mappedShapeStyles = this.styleMapper.mapShapeStyles(nodeSvg, nodeDrawio, dimensions);
 
+        // Extract label styles using base class method (returns raw style objects before merging)
+        // We need raw styles to pass to _mergeVectorStyleForMapper which needs both svg and drawio
+        const labelStyleRaw = this.styleHandler.getStyleBranchAndModify(styleBranch, 'node.label', nodeProperties);
+        const labelAboveStyleRaw = node.label_above ?
+            this.styleHandler.getStyleBranchAndModify(styleBranch, 'node.label_above', nodeProperties) : null;
+        const labelBelowStyleRaw = node.label_below ?
+            this.styleHandler.getStyleBranchAndModify(styleBranch, 'node.label_below', nodeProperties) : null;
+
         // Get main label styles (for the node's label text)
-        const labelStyle = this.styleHandler.getStyleBranchAndModify(styleBranch, 'node.label', nodeProperties);
-        const { svg: labelSvg, drawio: labelDrawio } = this._mergeVectorStyle(labelStyle);
+        const { svg: labelSvg, drawio: labelDrawio } = this._mergeVectorStyleForMapper(labelStyleRaw);
         const mappedLabelStyles = this.styleMapper.mapTextStyles(labelSvg, labelDrawio);
 
         // Get label_above styles
         let labelAboveStyles = {};
-        if (node.label_above) {
-            const labelAboveStyle = this.styleHandler.getStyleBranchAndModify(styleBranch, 'node.label_above', nodeProperties);
-            const { svg: labelAboveSvg, drawio: labelAboveDrawio } = this._mergeVectorStyle(labelAboveStyle);
+        if (node.label_above && labelAboveStyleRaw) {
+            const { svg: labelAboveSvg, drawio: labelAboveDrawio } = this._mergeVectorStyleForMapper(labelAboveStyleRaw);
             labelAboveStyles = this.styleMapper.mapTextStyles(labelAboveSvg, labelAboveDrawio);
             // Pass through y_offset for positioning calculation (prefer drawio-specific, fallback to svg)
             if (labelAboveDrawio['y_offset'] !== undefined) {
@@ -186,9 +194,8 @@ class DrawioRenderer extends RendererBase {
 
         // Get label_below styles
         let labelBelowStyles = {};
-        if (node.label_below) {
-            const labelBelowStyle = this.styleHandler.getStyleBranchAndModify(styleBranch, 'node.label_below', nodeProperties);
-            const { svg: labelBelowSvg, drawio: labelBelowDrawio } = this._mergeVectorStyle(labelBelowStyle);
+        if (node.label_below && labelBelowStyleRaw) {
+            const { svg: labelBelowSvg, drawio: labelBelowDrawio } = this._mergeVectorStyleForMapper(labelBelowStyleRaw);
             labelBelowStyles = this.styleMapper.mapTextStyles(labelBelowSvg, labelBelowDrawio);
             // Pass through y_offset for positioning calculation (prefer drawio-specific, fallback to svg)
             if (labelBelowDrawio['y_offset'] !== undefined) {

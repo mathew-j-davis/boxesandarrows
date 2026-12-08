@@ -1,36 +1,24 @@
-const RendererBase = require('./renderer-base');
-const VectorLayoutEngine = require('../layout/vector-layout-engine');
-const SvgStyleHandler = require('../styles/svg-style-handler');
+const VectorRenderer = require('./vector-renderer');
 const { BoundingBox } = require('../geometry/bounding-box');
 const fs = require('fs');
 
 /**
- * SVG Renderer using composition with VectorLayoutEngine
- * Generates SVG diagrams from nodes and edges
+ * SVG Renderer - generates SVG diagrams from nodes and edges
  */
-class SvgRenderer extends RendererBase {
+class SvgRenderer extends VectorRenderer {
     constructor(options = {}) {
-        const styleHandler = new SvgStyleHandler(options);
-        const layoutEngine = new VectorLayoutEngine(styleHandler, options);
-        super(layoutEngine, styleHandler, options);
+        super(options);  // VectorRenderer sets up layout, style handler, logging
 
-        this.verbose = options.verbose || false;
         this.useColor = options.useColor !== false;
-        this.log = this.verbose ? console.log.bind(console) : () => {};
-
         this.outputPath = null;
         this.renderOptions = {};
     }
 
     /**
-     * Merge vector properties with svg-specific overrides
-     * @param {Object} style - Style object with vector and svg properties
-     * @returns {Object} Merged style properties
+     * @returns {string} Format name for style merging
      */
-    _mergeVectorStyle(style) {
-        const vector = style.vector || {};
-        const svg = style.svg || {};
-        return { ...vector, ...svg };
+    getFormatName() {
+        return 'svg';
     }
 
     /**
@@ -104,7 +92,7 @@ class SvgRenderer extends RendererBase {
             if (node.label_above) {
                 // Get actual font size and gap from style system
                 const nodeProperties = node._dynamicProperties || [];
-                const styleBranch = node.style || node.css_class || 'base';
+                const styleBranch = this._resolveStyleBranch(node);
                 const labelAboveStyle = this.styleHandler.getStyleBranchAndModify(styleBranch, 'node.label_above', nodeProperties);
                 const labelAboveSvg = this._mergeVectorStyle(labelAboveStyle);
                 const fontSize = labelAboveSvg['font-size'] || 14;
@@ -120,7 +108,7 @@ class SvgRenderer extends RendererBase {
             if (node.label_below) {
                 // Get actual font size and gap from style system
                 const nodeProperties = node._dynamicProperties || [];
-                const styleBranch = node.style || node.css_class || 'base';
+                const styleBranch = this._resolveStyleBranch(node);
                 const labelBelowStyle = this.styleHandler.getStyleBranchAndModify(styleBranch, 'node.label_below', nodeProperties);
                 const labelBelowSvg = this._mergeVectorStyle(labelBelowStyle);
                 const fontSize = labelBelowSvg['font-size'] || 14;
@@ -405,23 +393,25 @@ ${svgDefs}
         const centerX = left + width / 2;
         const centerY = top + height / 2;
 
+        // Extract all label styles using base class method
+        const labelStyles = this._extractNodeLabelStyles(node);
+
+        // Calculate label positions using base class method
+        const labelPositions = this._calculateLabelPositions(node, top, height, labelStyles);
+
         // Build label SVGs
         let labelsSvg = '';
 
         // Main label (unless hidden)
         if (node.hide_label !== true) {
             const label = node.label || node.name || '';
-
-            // Get label style from style system
-            const styleBranch = node.style || node.css_class || 'base';
-            const labelStyle = this.styleHandler.getStyleBranchAndModify(styleBranch, 'node.label', nodeProperties);
-            const labelSvg = this._mergeVectorStyle(labelStyle);
+            const labelSvg = labelStyles.label;
 
             // Priority: node CSV -> style system -> default
             const textColor = node.textcolor || node.text_color || labelSvg.fill || '#000000';
-            const fontSize = node.font_size || node['font-size'] || labelSvg['font-size'];
-            const fontWeight = node.font_weight || node['font-weight'] || labelSvg['font-weight'];
-            const fontFamily = node.font_family || node['font-family'] || labelSvg['font-family'];
+            const fontSize = this._getStyleProperty(node, labelSvg, 'font-size', 'font_size', null);
+            const fontWeight = this._getStyleProperty(node, labelSvg, 'font-weight', 'font_weight', null);
+            const fontFamily = this._getStyleProperty(node, labelSvg, 'font-family', 'font_family', null);
             const lineHeight = labelSvg['line-height'];
 
             let styleAttr = `class="node-text node-label" fill="${textColor}"`;
@@ -435,15 +425,13 @@ ${svgDefs}
 
         // External labels (label_above and label_below)
         if (node.label_above) {
-            // Get label_above style from style system
-            const labelAboveStyle = this.styleHandler.getStyleBranchAndModify(node.style, 'node.label_above', nodeProperties);
-            const labelAboveSvg = this._mergeVectorStyle(labelAboveStyle);
+            const labelAboveSvg = labelStyles.labelAbove;
 
             // Extract styles from JSON (like main label does)
             const textColor = node.textcolor || node.text_color || labelAboveSvg.fill || '#000000';
-            const fontSize = node.font_size || node['font-size'] || labelAboveSvg['font-size'];
-            const fontWeight = node.font_weight || node['font-weight'] || labelAboveSvg['font-weight'];
-            const fontFamily = node.font_family || node['font-family'] || labelAboveSvg['font-family'];
+            const fontSize = this._getStyleProperty(node, labelAboveSvg, 'font-size', 'font_size', null);
+            const fontWeight = this._getStyleProperty(node, labelAboveSvg, 'font-weight', 'font_weight', null);
+            const fontFamily = this._getStyleProperty(node, labelAboveSvg, 'font-family', 'font_family', null);
             const textAnchor = labelAboveSvg['text-anchor'] || 'middle';
             const lineHeight = labelAboveSvg['line-height'];
 
@@ -452,27 +440,23 @@ ${svgDefs}
             if (fontWeight) styleAttr += ` font-weight="${fontWeight}"`;
             if (fontFamily) styleAttr += ` font-family="${fontFamily}"`;
 
-            // Position above node
-            // y_offset is gap from node top to text bottom
+            // Position above node using base class calculation
             // With dominant-baseline: middle, y is the vertical center of text
-            // So: center = nodeTop - yOffset - fontSize/2
-            const effectiveFontSize = Number(fontSize) || 14;
-            const yOffset = labelAboveSvg['y_offset'] !== undefined ? labelAboveSvg['y_offset'] : 9;
-            const labelY = Number(top) - Number(yOffset) - (effectiveFontSize / 2);
+            // So: center = baseY - fontSize/2
+            const effectiveFontSize = labelPositions.labelAbove.fontSize;
+            const labelY = labelPositions.labelAbove.baseY - (effectiveFontSize / 2);
             const textContent = this.renderMultiLineText(node.label_above, centerX, labelY, effectiveFontSize, lineHeight);
             labelsSvg += `\n      <text x="${centerX}" y="${labelY}" ${styleAttr}>${textContent}</text>`;
         }
 
         if (node.label_below) {
-            // Get label_below style from style system
-            const labelBelowStyle = this.styleHandler.getStyleBranchAndModify(node.style, 'node.label_below', nodeProperties);
-            const labelBelowSvg = this._mergeVectorStyle(labelBelowStyle);
+            const labelBelowSvg = labelStyles.labelBelow;
 
             // Extract styles from JSON (like main label does)
             const textColor = node.textcolor || node.text_color || labelBelowSvg.fill || '#000000';
-            const fontSize = node.font_size || node['font-size'] || labelBelowSvg['font-size'];
-            const fontWeight = node.font_weight || node['font-weight'] || labelBelowSvg['font-weight'];
-            const fontFamily = node.font_family || node['font-family'] || labelBelowSvg['font-family'];
+            const fontSize = this._getStyleProperty(node, labelBelowSvg, 'font-size', 'font_size', null);
+            const fontWeight = this._getStyleProperty(node, labelBelowSvg, 'font-weight', 'font_weight', null);
+            const fontFamily = this._getStyleProperty(node, labelBelowSvg, 'font-family', 'font_family', null);
             const textAnchor = labelBelowSvg['text-anchor'] || 'middle';
             const lineHeight = labelBelowSvg['line-height'];
 
@@ -481,14 +465,11 @@ ${svgDefs}
             if (fontWeight) styleAttr += ` font-weight="${fontWeight}"`;
             if (fontFamily) styleAttr += ` font-family="${fontFamily}"`;
 
-            // Position below node
-            // y_offset is gap from node bottom to text top
+            // Position below node using base class calculation
             // With dominant-baseline: middle, y is the vertical center of text
-            // So: center = nodeBottom + yOffset + fontSize/2
-            const effectiveFontSize = Number(fontSize) || 14;
-            const yOffset = labelBelowSvg['y_offset'] !== undefined ? labelBelowSvg['y_offset'] : 7;
-            const nodeBottom = Number(top) + Number(height);
-            const labelY = nodeBottom + Number(yOffset) + (effectiveFontSize / 2);
+            // So: center = baseY + fontSize/2
+            const effectiveFontSize = labelPositions.labelBelow.fontSize;
+            const labelY = labelPositions.labelBelow.baseY + (effectiveFontSize / 2);
             const textContent = this.renderMultiLineText(node.label_below, centerX, labelY, effectiveFontSize, lineHeight);
             labelsSvg += `\n      <text x="${centerX}" y="${labelY}" ${styleAttr}>${textContent}</text>`;
         }
