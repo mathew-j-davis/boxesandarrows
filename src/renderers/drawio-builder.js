@@ -302,8 +302,8 @@ class DrawioBuilder {
 
             style.shape = 'image';
             style.image = `data:image/svg+xml,${encodedSvg}`;
-            style.imageAspect = '0';  // Don't maintain aspect ratio of container
-            style.aspect = 'fixed';    // Maintain aspect ratio of image
+            style.imageAspect = '1';  // Preserve aspect ratio of image (1=preserve, 0=stretch)
+            style.aspect = 'fixed';    // Keep aspect ratio fixed
 
             // For images, we still want transparent background if specified
             if (node.fillColor) {
