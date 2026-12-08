@@ -14,6 +14,12 @@ class DrawioBuilder {
         this.cells = [];
         this.cellIdCounter = 2; // 0 and 1 are reserved for root cells
         this.drawioModule = null; // Will be loaded via dynamic import
+
+        // Label positioning uses consistent behavior across renderers:
+        // y_offset is the gap in pixels (not a ratio)
+        // For label_above: gap from baseline to node top
+        // For label_below: gap from node bottom to text top
+        // Uses existing y_offset attribute name for consistency with other positioning
     }
 
     /**
@@ -23,6 +29,18 @@ class DrawioBuilder {
         if (!this.drawioModule) {
             this.drawioModule = await import('@open-pencil/drawio');
         }
+    }
+
+    /**
+     * Convert text with newlines to HTML format for draw.io
+     * Since draw.io uses html='1', newlines need to be <br/> tags
+     * @private
+     */
+    _formatTextForDrawio(text) {
+        if (!text) return '';
+        // Simply convert newlines to <br/> tags
+        // The draw.io library will handle XML escaping
+        return String(text).replace(/\n/g, '<br/>');
     }
 
     /**
@@ -59,7 +77,7 @@ class DrawioBuilder {
             id: cellId,
             parent: '1', // Default layer
             kind: 'vertex',
-            value: node.label !== undefined ? node.label : (node.id || ''),
+            value: this._formatTextForDrawio(node.label !== undefined ? node.label : (node.id || '')),
             style: {
                 names: [],
                 values: styleValues
@@ -91,26 +109,41 @@ class DrawioBuilder {
     _addLabelAbove(node) {
         const labelId = `label_above_${node.id}`;
 
-        // Calculate position: centered above node
+        // Calculate label height and gap based on actual font size from styles
+        const fontSize = node.labelAboveStyles?.fontSize ? parseInt(node.labelAboveStyles.fontSize) : 12;
+        const lineHeight = node.labelAboveStyles?.spacing ? parseFloat(node.labelAboveStyles.spacing) : 1.2;
+        const labelHeight = Math.ceil(fontSize * lineHeight) + 4;  // Add small padding
+        const yOffset = node.labelAboveStyles?.yOffset !== undefined ? Number(node.labelAboveStyles.yOffset) : 9;  // Gap in pixels from style config
+
+        // Position cell above the node
+        // y_offset is gap in pixels from baseline to node top edge
+        // Use verticalAlign=bottom so text baseline aligns to cell bottom
+        // Cell bottom = nodeTop - yOffset
+        // Cell top = cell bottom - labelHeight
         const labelX = Math.round(node.x);
-        const labelY = Math.round(node.y - 15);  // 15 units above
+        const labelY = Math.round(node.y - yOffset - labelHeight);
         const labelWidth = Math.round(node.width);
-        const labelHeight = 20;  // Fixed height for text
 
         const cell = {
             id: labelId,
             parent: '1',
             kind: 'vertex',
-            value: node.labelAbove,
+            value: this._formatTextForDrawio(node.labelAbove),
             style: {
                 names: [],
                 values: {
                     text: '1',
                     html: '1',
-                    align: 'center',
-                    verticalAlign: 'bottom',
-                    fontSize: '12',
-                    fontColor: '#666666'
+                    fillColor: 'none',
+                    strokeColor: 'none',
+                    // Apply mapped styles with defaults
+                    align: node.labelAboveStyles?.align || 'center',
+                    verticalAlign: node.labelAboveStyles?.verticalAlign || 'bottom',  // Bottom aligns baseline to cell bottom
+                    fontSize: node.labelAboveStyles?.fontSize || '12',
+                    fontColor: node.labelAboveStyles?.fontColor || '#666666',
+                    ...(node.labelAboveStyles?.fontStyle && { fontStyle: node.labelAboveStyles.fontStyle }),
+                    ...(node.labelAboveStyles?.fontFamily && { fontFamily: node.labelAboveStyles.fontFamily }),
+                    ...(node.labelAboveStyles?.spacing && { spacing: node.labelAboveStyles.spacing })
                 }
             },
             geometry: {
@@ -140,26 +173,42 @@ class DrawioBuilder {
     _addLabelBelow(node) {
         const labelId = `label_below_${node.id}`;
 
-        // Calculate position: centered below node
+        // Calculate label height and gap based on actual font size from styles
+        const fontSize = node.labelBelowStyles?.fontSize ? parseInt(node.labelBelowStyles.fontSize) : 12;
+        const lineHeight = node.labelBelowStyles?.spacing ? parseFloat(node.labelBelowStyles.spacing) : 1.2;
+        const labelHeight = Math.ceil(fontSize * lineHeight) + 4;  // Add small padding
+        const yOffset = node.labelBelowStyles?.yOffset !== undefined ? Number(node.labelBelowStyles.yOffset) : 7;  // Gap in pixels from style config
+
+        // Position cell below node
+        // y_offset is gap in pixels from node bottom to text top
+        // With verticalAlign=top, text renders at cell top
+        // So: cell top = nodeBottom + yOffset
         const labelX = Math.round(node.x);
-        const labelY = Math.round(node.y + node.height + 5);  // 5 units below
+        const labelY = Math.round(node.y + node.height + yOffset);
         const labelWidth = Math.round(node.width);
-        const labelHeight = 20;
+
+        console.log(`DRAWIO label_below ${node.id}: x=${node.x} y=${node.y} height=${node.height} yOffset=${yOffset} (type=${typeof yOffset}) labelY=${labelY}`);
 
         const cell = {
             id: labelId,
             parent: '1',
             kind: 'vertex',
-            value: node.labelBelow,
+            value: this._formatTextForDrawio(node.labelBelow),
             style: {
                 names: [],
                 values: {
                     text: '1',
                     html: '1',
-                    align: 'center',
-                    verticalAlign: 'top',
-                    fontSize: '12',
-                    fontColor: '#666666'
+                    fillColor: 'none',
+                    strokeColor: 'none',
+                    // Apply mapped styles with defaults
+                    align: node.labelBelowStyles?.align || 'center',
+                    verticalAlign: node.labelBelowStyles?.verticalAlign || 'top',
+                    fontSize: node.labelBelowStyles?.fontSize || '12',
+                    fontColor: node.labelBelowStyles?.fontColor || '#666666',
+                    ...(node.labelBelowStyles?.fontStyle && { fontStyle: node.labelBelowStyles.fontStyle }),
+                    ...(node.labelBelowStyles?.fontFamily && { fontFamily: node.labelBelowStyles.fontFamily }),
+                    ...(node.labelBelowStyles?.spacing && { spacing: node.labelBelowStyles.spacing })
                 }
             },
             geometry: {
@@ -184,7 +233,7 @@ class DrawioBuilder {
 
     /**
      * Add an edge to the diagram
-     * @param {Object} edge - Edge with id, from, to, label, points
+     * @param {Object} edge - Edge with id, from, to, label, waypoints
      */
     addEdge(edge) {
         const cellId = `edge_${edge.id || this.cellIdCounter++}`;
@@ -192,12 +241,18 @@ class DrawioBuilder {
         // Build style object
         const styleValues = this._buildEdgeStyle(edge);
 
+        // Convert waypoints to draw.io point format
+        // Filter out control points, keep only regular waypoints
+        const points = (edge.waypoints || [])
+            .filter(wp => !wp.isControl)
+            .map(wp => ({ x: Math.round(wp.x), y: Math.round(wp.y) }));
+
         // Create edge cell
         const cell = {
             id: cellId,
             parent: '1',
             kind: 'edge',
-            value: edge.label || '',
+            value: this._formatTextForDrawio(edge.label || ''),
             style: {
                 names: [],
                 values: styleValues
@@ -208,7 +263,7 @@ class DrawioBuilder {
                 width: 0,
                 height: 0,
                 relative: true,
-                points: edge.points || [],
+                points: points,
                 sourcePoint: null,
                 targetPoint: null,
                 offset: null
@@ -256,34 +311,84 @@ class DrawioBuilder {
                 style.strokeColor = node.strokeColor;
             }
         } else {
-            // Regular shapes
-            const shape = this._mapShape(node.shape);
-            if (shape) {
-                style.shape = shape;
-            }
-
-            // Add fill color (explicit or from CSS class)
-            const fillColor = node.fillColor || this._mapCssClassToColor(node.cssClass);
-            if (fillColor) {
-                style.fillColor = fillColor;
-            }
-
-            // Add stroke color if specified
-            const strokeColor = node.strokeColor || this._mapCssClassToStroke(node.cssClass);
-            if (strokeColor) {
-                style.strokeColor = strokeColor;
-            }
-
-            // Add stroke width if specified
-            if (node.strokeWidth !== undefined) {
-                style.strokeWidth = String(node.strokeWidth);  // Draw.io wants string
-            }
-
-            // Rounded corners
-            if (node.rounded) {
-                style.rounded = '1';
+            // Handle shape="none" (text-only labels with no fill/stroke)
+            if (node.shape === 'none') {
+                style.shape = 'rectangle';  // Draw.io needs a shape, use rectangle
+                style.fillColor = 'none';
+                style.strokeColor = 'none';
             } else {
-                style.rounded = '0';
+                // Regular shapes
+                const shape = this._mapShape(node.shape);
+                if (shape) {
+                    style.shape = shape;
+                }
+
+                // Priority: CSV properties → CSS class → mapped styles → defaults
+                // 1. Apply mapped styles from style system first (lowest priority)
+                if (node.mappedStyles) {
+                    Object.assign(style, node.mappedStyles);
+                }
+
+                // 2. CSS class overrides (medium priority)
+                const cssClassFill = this._mapCssClassToColor(node.cssClass);
+                if (cssClassFill) {
+                    style.fillColor = cssClassFill;
+                }
+
+                const cssClassStroke = this._mapCssClassToStroke(node.cssClass);
+                if (cssClassStroke) {
+                    style.strokeColor = cssClassStroke;
+                }
+
+                // 3. CSV explicit properties override everything (highest priority)
+                if (node.fillColor !== undefined) {
+                    style.fillColor = node.fillColor;
+                }
+
+                if (node.strokeColor !== undefined) {
+                    style.strokeColor = node.strokeColor;
+                }
+
+                if (node.strokeWidth !== undefined) {
+                    // Handle stroke-width: 0 as "hide stroke"
+                    if (node.strokeWidth === 0 || node.strokeWidth === '0') {
+                        style.strokeColor = 'none';
+                        style.strokeWidth = '0';
+                    } else {
+                        style.strokeWidth = String(node.strokeWidth);
+                    }
+                }
+
+                // Ensure rounded is set
+                if (!style.rounded) {
+                    style.rounded = '0';
+                }
+            }
+        }
+
+        // Apply label text styles (font properties for the node's label)
+        if (node.mappedLabelStyles) {
+            // Only apply non-empty font properties
+            if (node.mappedLabelStyles.fontSize) {
+                style.fontSize = node.mappedLabelStyles.fontSize;
+            }
+            if (node.mappedLabelStyles.fontColor) {
+                style.fontColor = node.mappedLabelStyles.fontColor;
+            }
+            if (node.mappedLabelStyles.fontStyle) {
+                style.fontStyle = node.mappedLabelStyles.fontStyle;
+            }
+            if (node.mappedLabelStyles.fontFamily) {
+                style.fontFamily = node.mappedLabelStyles.fontFamily;
+            }
+            if (node.mappedLabelStyles.spacing) {
+                style.spacing = node.mappedLabelStyles.spacing;
+            }
+            if (node.mappedLabelStyles.align) {
+                style.align = node.mappedLabelStyles.align;
+            }
+            if (node.mappedLabelStyles.verticalAlign) {
+                style.verticalAlign = node.mappedLabelStyles.verticalAlign;
             }
         }
 
@@ -342,22 +447,65 @@ class DrawioBuilder {
             endArrow: 'classic'
         };
 
-        // Add stroke color if specified
-        if (edge.strokeColor) {
-            style.strokeColor = edge.strokeColor;
+        // Enable curves if edge has control points
+        if (edge.curved) {
+            style.curved = '1';
+            style.rounded = '1';
         }
 
-        // Add stroke width if specified
-        if (edge.strokeWidth) {
-            style.strokeWidth = String(edge.strokeWidth);
-        }
+        // Add stroke color (always set for edges)
+        style.strokeColor = edge.strokeColor || '#ccc';
+
+        // Add stroke width (always set for edges)
+        style.strokeWidth = String(edge.strokeWidth || 1.5);
 
         // Dashed lines
         if (edge.dashed) {
             style.dashed = '1';
         }
 
+        // Set exit/entry points based on anchors
+        const exitPoint = this._anchorToExitPoint(edge.startAnchor);
+        if (exitPoint) {
+            style.exitX = String(exitPoint.x);
+            style.exitY = String(exitPoint.y);
+            style.exitDx = '0';
+            style.exitDy = '0';
+            style.exitPerimeter = '0';
+        }
+
+        const entryPoint = this._anchorToExitPoint(edge.endAnchor);
+        if (entryPoint) {
+            style.entryX = String(entryPoint.x);
+            style.entryY = String(entryPoint.y);
+            style.entryDx = '0';
+            style.entryDy = '0';
+            style.entryPerimeter = '0';
+        }
+
         return style;
+    }
+
+    /**
+     * Convert anchor name to draw.io exit/entry point (0-1 normalized)
+     * @private
+     */
+    _anchorToExitPoint(anchor) {
+        if (!anchor) return null;
+
+        const anchorMap = {
+            'center': { x: 0.5, y: 0.5 },
+            'north': { x: 0.5, y: 0 },
+            'south': { x: 0.5, y: 1 },
+            'east': { x: 1, y: 0.5 },
+            'west': { x: 0, y: 0.5 },
+            'northeast': { x: 1, y: 0 },
+            'northwest': { x: 0, y: 0 },
+            'southeast': { x: 1, y: 1 },
+            'southwest': { x: 0, y: 1 }
+        };
+
+        return anchorMap[anchor.toLowerCase()] || { x: 0.5, y: 0.5 };
     }
 
     /**

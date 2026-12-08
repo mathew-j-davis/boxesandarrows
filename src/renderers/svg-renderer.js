@@ -91,12 +91,35 @@ class SvgRenderer extends RendererBase {
 
             // Account for external labels
             if (node.label_above) {
-                const labelY = nodeTop - 10;
-                bottom = Math.min(bottom, labelY);
+                // Get actual font size and gap from style system
+                const nodeProperties = node._dynamicProperties || [];
+                const styleBranch = node.style || node.css_class || 'base';
+                const labelAboveStyle = this.styleHandler.getStyleBranchAndModify(styleBranch, 'node.label_above', nodeProperties);
+                const labelAboveSvg = labelAboveStyle.svg || {};
+                const fontSize = labelAboveSvg['font-size'] || 14;
+                const lineHeight = labelAboveSvg['line-height'] || 1.2;
+                const yOffset = labelAboveSvg['y_offset'] !== undefined ? labelAboveSvg['y_offset'] : 9;
+                // y_offset is gap from baseline to node top
+                // Text extends above baseline by roughly fontSize
+                const baselineY = Number(nodeTop) - Number(yOffset);
+                const textTop = baselineY - Number(fontSize);
+                bottom = Math.min(bottom, textTop);
             }
             if (node.label_below) {
-                const labelY = nodeBottom + 20;
-                top = Math.max(top, labelY);
+                // Get actual font size and gap from style system
+                const nodeProperties = node._dynamicProperties || [];
+                const styleBranch = node.style || node.css_class || 'base';
+                const labelBelowStyle = this.styleHandler.getStyleBranchAndModify(styleBranch, 'node.label_below', nodeProperties);
+                const labelBelowSvg = labelBelowStyle.svg || {};
+                const fontSize = labelBelowSvg['font-size'] || 14;
+                const lineHeight = labelBelowSvg['line-height'] || 1.2;
+                const yOffset = labelBelowSvg['y_offset'] !== undefined ? labelBelowSvg['y_offset'] : 7;
+                // baseline = nodeBottom + yOffset + fontSize
+                // Estimate max 2 lines of text height from baseline downward
+                const baseline = Number(nodeBottom) + Number(yOffset) + Number(fontSize);
+                const textHeight = Number(fontSize) * lineHeight;
+                const textBottom = baseline + textHeight;
+                top = Math.max(top, textBottom);
             }
 
             // Account for custom shapes (embedded SVG icons) which may have content outside their bounds
@@ -392,7 +415,8 @@ ${svgDefs}
             if (fontWeight) styleAttr += ` font-weight="${fontWeight}"`;
             if (fontFamily) styleAttr += ` font-family="${fontFamily}"`;
 
-            labelsSvg += `<text x="${centerX}" y="${centerY}" ${styleAttr}>${this.escapeXml(label)}</text>`;
+            const textContent = this.renderMultiLineText(label, centerX, centerY, fontSize || 14);
+            labelsSvg += `<text x="${centerX}" y="${centerY}" ${styleAttr}>${textContent}</text>`;
         }
 
         // External labels (label_above and label_below)
@@ -401,9 +425,25 @@ ${svgDefs}
             const labelAboveStyle = this.styleHandler.getStyleBranchAndModify(node.style, 'node.label_above', nodeProperties);
             const labelAboveSvg = labelAboveStyle.svg || {};
 
+            // Extract styles from JSON (like main label does)
             const textColor = node.textcolor || node.text_color || labelAboveSvg.fill || '#000000';
-            const labelY = top - 10; // Position above the node
-            labelsSvg += `\n      <text x="${centerX}" y="${labelY}" class="node-text label-above" text-anchor="middle" fill="${textColor}">${this.escapeXml(node.label_above)}</text>`;
+            const fontSize = node.font_size || node['font-size'] || labelAboveSvg['font-size'];
+            const fontWeight = node.font_weight || node['font-weight'] || labelAboveSvg['font-weight'];
+            const fontFamily = node.font_family || node['font-family'] || labelAboveSvg['font-family'];
+            const textAnchor = labelAboveSvg['text-anchor'] || 'middle';
+
+            let styleAttr = `class="node-text label-above" text-anchor="${textAnchor}" fill="${textColor}"`;
+            if (fontSize) styleAttr += ` font-size="${fontSize}"`;
+            if (fontWeight) styleAttr += ` font-weight="${fontWeight}"`;
+            if (fontFamily) styleAttr += ` font-family="${fontFamily}"`;
+
+            // Position baseline above node
+            // y_offset is the gap in pixels from baseline to node top edge
+            const effectiveFontSize = Number(fontSize) || 14;
+            const yOffset = labelAboveSvg['y_offset'] !== undefined ? labelAboveSvg['y_offset'] : 9;
+            const labelY = Number(top) - Number(yOffset);
+            const textContent = this.renderMultiLineText(node.label_above, centerX, labelY, effectiveFontSize);
+            labelsSvg += `\n      <text x="${centerX}" y="${labelY}" ${styleAttr}>${textContent}</text>`;
         }
 
         if (node.label_below) {
@@ -411,9 +451,30 @@ ${svgDefs}
             const labelBelowStyle = this.styleHandler.getStyleBranchAndModify(node.style, 'node.label_below', nodeProperties);
             const labelBelowSvg = labelBelowStyle.svg || {};
 
+            // Extract styles from JSON (like main label does)
             const textColor = node.textcolor || node.text_color || labelBelowSvg.fill || '#000000';
-            const labelY = top + height + 20; // Position below the node
-            labelsSvg += `\n      <text x="${centerX}" y="${labelY}" class="node-text label-below" text-anchor="middle" fill="${textColor}">${this.escapeXml(node.label_below)}</text>`;
+            const fontSize = node.font_size || node['font-size'] || labelBelowSvg['font-size'];
+            const fontWeight = node.font_weight || node['font-weight'] || labelBelowSvg['font-weight'];
+            const fontFamily = node.font_family || node['font-family'] || labelBelowSvg['font-family'];
+            const textAnchor = labelBelowSvg['text-anchor'] || 'middle';
+
+            let styleAttr = `class="node-text label-below" text-anchor="${textAnchor}" fill="${textColor}"`;
+            if (fontSize) styleAttr += ` font-size="${fontSize}"`;
+            if (fontWeight) styleAttr += ` font-weight="${fontWeight}"`;
+            if (fontFamily) styleAttr += ` font-family="${fontFamily}"`;
+
+            // Position below node
+            // Assume text top aligned with node bottom, then:
+            // baseline = nodeBottom + yOffset + fontSize (baseline is below text top by fontSize)
+            const effectiveFontSize = Number(fontSize) || 14;
+            const yOffset = labelBelowSvg['y_offset'] !== undefined ? labelBelowSvg['y_offset'] : 7;
+            const nodeBottom = Number(top) + Number(height);
+            const labelY = nodeBottom + Number(yOffset) + effectiveFontSize;
+
+            console.log(`SVG label_below ${node.name}: top=${top} height=${height} nodeBottom=${nodeBottom} yOffset=${yOffset} fontSize=${effectiveFontSize} labelY=${labelY}`);
+
+            const textContent = this.renderMultiLineText(node.label_below, centerX, labelY, effectiveFontSize);
+            labelsSvg += `\n      <text x="${centerX}" y="${labelY}" ${styleAttr}>${textContent}</text>`;
         }
 
         const cssClass = useCssClass ? ` class="${useCssClass}"` : '';
@@ -560,6 +621,39 @@ ${svgDefs}
     /**
      * Escape XML special characters
      */
+    /**
+     * Render text with potential newlines as tspan elements
+     * @param {string} text - Text that may contain newlines
+     * @param {number} x - X coordinate
+     * @param {number} baselineY - Y coordinate for first line baseline
+     * @param {number} fontSize - Font size for line height calculation
+     * @returns {string} SVG text element with tspan children if multi-line
+     */
+    renderMultiLineText(text, x, baselineY, fontSize = 14) {
+        if (!text) return '';
+
+        const lines = String(text).split('\n');
+
+        // Single line - return simple content
+        if (lines.length === 1) {
+            return this.escapeXml(text);
+        }
+
+        // Multi-line - use tspan elements
+        // Line height is typically 1.2em, dy offset for each line after first
+        const lineHeight = fontSize * 1.2;
+
+        return lines.map((line, index) => {
+            if (index === 0) {
+                // First line stays at baseline
+                return `<tspan x="${x}" dy="0">${this.escapeXml(line)}</tspan>`;
+            } else {
+                // Subsequent lines offset by line height
+                return `<tspan x="${x}" dy="${lineHeight}">${this.escapeXml(line)}</tspan>`;
+            }
+        }).join('');
+    }
+
     escapeXml(text) {
         if (!text) return '';
         return String(text)

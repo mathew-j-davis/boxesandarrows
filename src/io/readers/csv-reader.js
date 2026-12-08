@@ -16,9 +16,12 @@ class CsvReader {
                     skip_empty_lines: true,
                     trim: true,
                     cast: (value, context) => {
-                        // If the field was quoted, return as-is
+                        // If the field was quoted, process escape sequences
                         if (context.quoting) {
-                            return value;
+                            // Convert literal \n to actual newlines
+                            return value.replace(/\\n/g, '\n')
+                                       .replace(/\\t/g, '\t')
+                                       .replace(/\\r/g, '\r');
                         }
                         // For unquoted fields, convert NULL/null to null
                         if (value.toLowerCase() === 'null') {

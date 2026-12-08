@@ -94,7 +94,7 @@ class StyleHandler {
        */
       normalizeStyleNames(styleNames) {
         let cleanStyles = [];
-        const pattern = /^[a-zA-Z][a-zA-Z0-9 ]*$/;
+        const pattern = /^[a-zA-Z][a-zA-Z0-9 \-_]*$/;  // Allow hyphens and underscores in style names
   
         function processNameString(str) {
           if (!str || typeof str !== 'string') return;
@@ -266,6 +266,17 @@ class StyleHandler {
         const appendedProperties = [...existingProperties, ...filteredProps];
         this.dynamicProperties_unmerged.set(styleName, appendedProperties);
 
+        // Invalidate cached merged stacks that include this style
+        // When a style is modified, all stacks containing it must be recalculated
+        const keysToDelete = [];
+        for (const key of this.dynamicProperties_merged_stacks.keys()) {
+            const stack = JSON.parse(key);
+            if (stack.includes(styleName)) {
+                keysToDelete.push(key);
+            }
+        }
+        keysToDelete.forEach(key => this.dynamicProperties_merged_stacks.delete(key));
+
         this.log('addStyleProperties added properties to style', styleName);
     }
 
@@ -276,16 +287,16 @@ class StyleHandler {
      * @param {boolean} rebuildCache - Whether to rebuild the cache
      * @returns {Object} Merged properties for the style
      */
-    prepareStyle(styleStack, rebuildCache = false) {  
+    prepareStyle(styleStack, rebuildCache = false) {
         // Early return for empty stack
         if (!Array.isArray(styleStack) || styleStack.length === 0) {
             return [];
         }
-        
+
         // Find the largest cached subset (if we're not rebuilding)
         let startIndex = 0;
         let merged = [];
-        
+
         if (!rebuildCache) {
             // Work downward to find the largest cached subset (including full stack)
             for (let i = styleStack.length; i > 0; i--) {
@@ -297,18 +308,18 @@ class StyleHandler {
                 }
             }
         }
-        
+
         // Build up from wherever we're starting (might be skipped entirely if full stack was found)
         for (let i = startIndex; i < styleStack.length; i++) {
             const name = styleStack[i];
             const props = this.dynamicProperties_unmerged.get(name) || [];
             merged = DynamicPropertyMerger.mergeProperties(props, merged);
-            
+
             // Cache this intermediate result
             const key = JSON.stringify(styleStack.slice(0, i + 1));
             this.dynamicProperties_merged_stacks.set(key, [...merged]);
         }
-        
+
         return merged;
     }
 
@@ -415,7 +426,7 @@ class StyleHandler {
     getStyleAndModify(styleStack, properties, rebuildCache = false) {
         // Get the base style properties
         const customisedProperties = this.getStylePropertiesAndModify(styleStack, properties, rebuildCache);
-        
+
         return DynamicPropertyMerger.toHierarchy(customisedProperties);
     }
 
@@ -723,10 +734,10 @@ class StyleHandler {
             if (!current || typeof current !== 'object') {
                 return {}; // Return empty object if path doesn't exist
             }
-            
+
             const segment = segments[i];
             const type = types[i];
-            
+
             if (type === 'index') {
                 // Use numeric index for arrays
                 current = Array.isArray(current) ? current[parseInt(segment, 10)] : undefined;
@@ -735,7 +746,7 @@ class StyleHandler {
                 current = current[segment];
             }
         }
-        
+
         return current || {};
     }
 }

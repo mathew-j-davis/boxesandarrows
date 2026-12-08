@@ -2,6 +2,7 @@ const RendererBase = require('./renderer-base');
 const VectorLayoutEngine = require('../layout/vector-layout-engine');
 const SvgStyleHandler = require('../styles/svg-style-handler');
 const DrawioBuilder = require('./drawio-builder');
+const DrawioStyleMapper = require('./drawio-style-mapper');
 
 /**
  * Draw.io Renderer
@@ -19,8 +20,13 @@ class DrawioRenderer extends RendererBase {
         const layoutEngine = new VectorLayoutEngine(styleHandler, options);
         super(layoutEngine, styleHandler, options);
 
+        this.styleMapper = new DrawioStyleMapper();
         this.verbose = options.verbose || false;
         this.log = this.verbose ? console.log.bind(console) : () => {};
+
+        // Canvas margins for draw.io output
+        this.CANVAS_MARGIN_X = 50;
+        this.CANVAS_MARGIN_Y = 50;
     }
 
     /**
@@ -105,8 +111,9 @@ class DrawioRenderer extends RendererBase {
 
         // Calculate top-left position (draw.io uses top-left anchor)
         // boxesandarrows uses center anchor by default
-        const x = node.position.xScaled - (anchorVector.x + 1) * width / 2;
-        const y = node.position.yScaled - (-anchorVector.y + 1) * height / 2;
+        // Add canvas margins to position nodes away from edges
+        const x = node.position.xScaled - (anchorVector.x + 1) * width / 2 + this.CANVAS_MARGIN_X;
+        const y = node.position.yScaled - (-anchorVector.y + 1) * height / 2 + this.CANVAS_MARGIN_Y;
 
         // Handle hide_label: if true, use empty string for label
         let nodeLabel = node.label || node.name;
@@ -132,6 +139,57 @@ class DrawioRenderer extends RendererBase {
             }
         }
 
+        // Get styles from style system and map to draw.io format
+        // Use node.style (which is the style stack/branch) like SVG renderer does
+        // Fallback to css_class if style is not set
+        const nodeProperties = node._dynamicProperties || [];
+        const styleBranch = node.style || node.css_class || 'base';
+
+        // Get node object style
+        const nodeStyle = this.styleHandler.getStyleBranchAndModify(styleBranch, 'node.object', nodeProperties);
+        const nodeSvg = nodeStyle.svg || {};
+        const nodeDrawio = nodeStyle.drawio || {};
+
+        // Map shape styles
+        const dimensions = { width: width, height: height };
+        const mappedShapeStyles = this.styleMapper.mapShapeStyles(nodeSvg, nodeDrawio, dimensions);
+
+        // Get main label styles (for the node's label text)
+        const labelStyle = this.styleHandler.getStyleBranchAndModify(styleBranch, 'node.label', nodeProperties);
+        const labelSvg = labelStyle.svg || {};
+        const labelDrawio = labelStyle.drawio || {};
+        const mappedLabelStyles = this.styleMapper.mapTextStyles(labelSvg, labelDrawio);
+
+        // Get label_above styles
+        let labelAboveStyles = {};
+        if (node.label_above) {
+            const labelAboveStyle = this.styleHandler.getStyleBranchAndModify(styleBranch, 'node.label_above', nodeProperties);
+            const labelAboveSvg = labelAboveStyle.svg || {};
+            const labelAboveDrawio = labelAboveStyle.drawio || {};
+            labelAboveStyles = this.styleMapper.mapTextStyles(labelAboveSvg, labelAboveDrawio);
+            // Pass through y_offset for positioning calculation (prefer drawio-specific, fallback to svg)
+            if (labelAboveDrawio['y_offset'] !== undefined) {
+                labelAboveStyles.yOffset = labelAboveDrawio['y_offset'];
+            } else if (labelAboveSvg['y_offset'] !== undefined) {
+                labelAboveStyles.yOffset = labelAboveSvg['y_offset'];
+            }
+        }
+
+        // Get label_below styles
+        let labelBelowStyles = {};
+        if (node.label_below) {
+            const labelBelowStyle = this.styleHandler.getStyleBranchAndModify(styleBranch, 'node.label_below', nodeProperties);
+            const labelBelowSvg = labelBelowStyle.svg || {};
+            const labelBelowDrawio = labelBelowStyle.drawio || {};
+            labelBelowStyles = this.styleMapper.mapTextStyles(labelBelowSvg, labelBelowDrawio);
+            // Pass through y_offset for positioning calculation (prefer drawio-specific, fallback to svg)
+            if (labelBelowDrawio['y_offset'] !== undefined) {
+                labelBelowStyles.yOffset = labelBelowDrawio['y_offset'];
+            } else if (labelBelowSvg['y_offset'] !== undefined) {
+                labelBelowStyles.yOffset = labelBelowSvg['y_offset'];
+            }
+        }
+
         return {
             id: node.name,
             label: nodeLabel,  // May be empty if hide_label is true
@@ -139,15 +197,20 @@ class DrawioRenderer extends RendererBase {
             y: y,
             width: width,
             height: height,
-            fillColor: node.fill,  // SVG standard property name
-            strokeColor: node.stroke,  // SVG standard property name
-            strokeWidth: node['stroke-width'],  // SVG standard property name
+            // Only pass through CSV properties if they exist - otherwise let CSS classes and mapped styles apply
+            fillColor: node.fill || undefined,
+            strokeColor: node.stroke || undefined,
+            strokeWidth: node['stroke-width'] || undefined,
             shape: node.shape || 'rectangle',
             rounded: node.rounded,
+            mappedStyles: mappedShapeStyles,  // Pass all mapped styles
+            mappedLabelStyles: mappedLabelStyles,  // Mapped main label text styles
             cssClass: node.css_class,  // For CSS-based styling
             // Pass through for label generation
             labelAbove: node.label_above,
             labelBelow: node.label_below,
+            labelAboveStyles: labelAboveStyles,  // Mapped label_above styles
+            labelBelowStyles: labelBelowStyles,  // Mapped label_below styles
             svgContent: svgContent  // Actual SVG file content for embedding
         };
     }
@@ -162,9 +225,13 @@ class DrawioRenderer extends RendererBase {
             from: edge.from,
             to: edge.to,
             label: edge.label || '',
-            strokeColor: edge.stroke_color || edge.strokeColor,
-            strokeWidth: edge.stroke_width || edge.strokeWidth,
-            dashed: edge.dashed
+            strokeColor: edge.stroke_color || edge.strokeColor || '#ccc',  // Default from base-style.json
+            strokeWidth: edge.stroke_width || edge.strokeWidth || 1.5,     // Default from base-style.json
+            dashed: edge.dashed,
+            waypoints: edge.waypoints || [],  // Pass through calculated waypoints
+            curved: edge.waypoints && edge.waypoints.some(wp => wp.isControl),  // Curved if has control points
+            startAnchor: edge.start_anchor,  // Pass through anchor information
+            endAnchor: edge.end_anchor
         };
     }
 }
