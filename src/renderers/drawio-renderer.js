@@ -30,6 +30,18 @@ class DrawioRenderer extends RendererBase {
     }
 
     /**
+     * Merge vector properties with format-specific overrides
+     * @param {Object} style - Style object with vector, svg, and drawio properties
+     * @returns {Object} Object with merged svg and drawio properties
+     */
+    _mergeVectorStyle(style) {
+        const vector = style.vector || {};
+        const svg = { ...vector, ...(style.svg || {}) };
+        const drawio = { ...vector, ...(style.drawio || {}) };
+        return { svg, drawio };
+    }
+
+    /**
      * Render nodes and edges to draw.io format
      * Overrides parent to handle async nature of DrawioBuilder
      *
@@ -147,8 +159,7 @@ class DrawioRenderer extends RendererBase {
 
         // Get node object style
         const nodeStyle = this.styleHandler.getStyleBranchAndModify(styleBranch, 'node.object', nodeProperties);
-        const nodeSvg = nodeStyle.svg || {};
-        const nodeDrawio = nodeStyle.drawio || {};
+        const { svg: nodeSvg, drawio: nodeDrawio } = this._mergeVectorStyle(nodeStyle);
 
         // Map shape styles
         const dimensions = { width: width, height: height };
@@ -156,16 +167,14 @@ class DrawioRenderer extends RendererBase {
 
         // Get main label styles (for the node's label text)
         const labelStyle = this.styleHandler.getStyleBranchAndModify(styleBranch, 'node.label', nodeProperties);
-        const labelSvg = labelStyle.svg || {};
-        const labelDrawio = labelStyle.drawio || {};
+        const { svg: labelSvg, drawio: labelDrawio } = this._mergeVectorStyle(labelStyle);
         const mappedLabelStyles = this.styleMapper.mapTextStyles(labelSvg, labelDrawio);
 
         // Get label_above styles
         let labelAboveStyles = {};
         if (node.label_above) {
             const labelAboveStyle = this.styleHandler.getStyleBranchAndModify(styleBranch, 'node.label_above', nodeProperties);
-            const labelAboveSvg = labelAboveStyle.svg || {};
-            const labelAboveDrawio = labelAboveStyle.drawio || {};
+            const { svg: labelAboveSvg, drawio: labelAboveDrawio } = this._mergeVectorStyle(labelAboveStyle);
             labelAboveStyles = this.styleMapper.mapTextStyles(labelAboveSvg, labelAboveDrawio);
             // Pass through y_offset for positioning calculation (prefer drawio-specific, fallback to svg)
             if (labelAboveDrawio['y_offset'] !== undefined) {
@@ -179,8 +188,7 @@ class DrawioRenderer extends RendererBase {
         let labelBelowStyles = {};
         if (node.label_below) {
             const labelBelowStyle = this.styleHandler.getStyleBranchAndModify(styleBranch, 'node.label_below', nodeProperties);
-            const labelBelowSvg = labelBelowStyle.svg || {};
-            const labelBelowDrawio = labelBelowStyle.drawio || {};
+            const { svg: labelBelowSvg, drawio: labelBelowDrawio } = this._mergeVectorStyle(labelBelowStyle);
             labelBelowStyles = this.styleMapper.mapTextStyles(labelBelowSvg, labelBelowDrawio);
             // Pass through y_offset for positioning calculation (prefer drawio-specific, fallback to svg)
             if (labelBelowDrawio['y_offset'] !== undefined) {

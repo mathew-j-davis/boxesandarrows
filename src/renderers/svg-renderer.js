@@ -23,6 +23,17 @@ class SvgRenderer extends RendererBase {
     }
 
     /**
+     * Merge vector properties with svg-specific overrides
+     * @param {Object} style - Style object with vector and svg properties
+     * @returns {Object} Merged style properties
+     */
+    _mergeVectorStyle(style) {
+        const vector = style.vector || {};
+        const svg = style.svg || {};
+        return { ...vector, ...svg };
+    }
+
+    /**
      * Render nodes and edges to SVG
      */
     render(nodes, edges, outputPath, options = {}) {
@@ -95,7 +106,7 @@ class SvgRenderer extends RendererBase {
                 const nodeProperties = node._dynamicProperties || [];
                 const styleBranch = node.style || node.css_class || 'base';
                 const labelAboveStyle = this.styleHandler.getStyleBranchAndModify(styleBranch, 'node.label_above', nodeProperties);
-                const labelAboveSvg = labelAboveStyle.svg || {};
+                const labelAboveSvg = this._mergeVectorStyle(labelAboveStyle);
                 const fontSize = labelAboveSvg['font-size'] || 14;
                 const lineHeight = labelAboveSvg['line-height'] || 1.2;
                 const yOffset = labelAboveSvg['y_offset'] !== undefined ? labelAboveSvg['y_offset'] : 9;
@@ -111,7 +122,7 @@ class SvgRenderer extends RendererBase {
                 const nodeProperties = node._dynamicProperties || [];
                 const styleBranch = node.style || node.css_class || 'base';
                 const labelBelowStyle = this.styleHandler.getStyleBranchAndModify(styleBranch, 'node.label_below', nodeProperties);
-                const labelBelowSvg = labelBelowStyle.svg || {};
+                const labelBelowSvg = this._mergeVectorStyle(labelBelowStyle);
                 const fontSize = labelBelowSvg['font-size'] || 14;
                 const lineHeight = labelBelowSvg['line-height'] || 1.2;
                 const yOffset = labelBelowSvg['y_offset'] !== undefined ? labelBelowSvg['y_offset'] : 7;
@@ -402,21 +413,23 @@ ${svgDefs}
             const label = node.label || node.name || '';
 
             // Get label style from style system
-            const labelStyle = this.styleHandler.getStyleBranchAndModify(node.style, 'node.label', nodeProperties);
-            const labelSvg = labelStyle.svg || {};
+            const styleBranch = node.style || node.css_class || 'base';
+            const labelStyle = this.styleHandler.getStyleBranchAndModify(styleBranch, 'node.label', nodeProperties);
+            const labelSvg = this._mergeVectorStyle(labelStyle);
 
             // Priority: node CSV -> style system -> default
             const textColor = node.textcolor || node.text_color || labelSvg.fill || '#000000';
-            const fontSize = node.font_size || node['font-size'];
-            const fontWeight = node.font_weight || node['font-weight'];
-            const fontFamily = node.font_family || node['font-family'];
+            const fontSize = node.font_size || node['font-size'] || labelSvg['font-size'];
+            const fontWeight = node.font_weight || node['font-weight'] || labelSvg['font-weight'];
+            const fontFamily = node.font_family || node['font-family'] || labelSvg['font-family'];
+            const lineHeight = labelSvg['line-height'];
 
             let styleAttr = `class="node-text node-label" fill="${textColor}"`;
             if (fontSize) styleAttr += ` font-size="${fontSize}"`;
             if (fontWeight) styleAttr += ` font-weight="${fontWeight}"`;
             if (fontFamily) styleAttr += ` font-family="${fontFamily}"`;
 
-            const textContent = this.renderMultiLineText(label, centerX, centerY, fontSize || 14);
+            const textContent = this.renderMultiLineText(label, centerX, centerY, fontSize || 14, lineHeight);
             labelsSvg += `<text x="${centerX}" y="${centerY}" ${styleAttr}>${textContent}</text>`;
         }
 
@@ -424,7 +437,7 @@ ${svgDefs}
         if (node.label_above) {
             // Get label_above style from style system
             const labelAboveStyle = this.styleHandler.getStyleBranchAndModify(node.style, 'node.label_above', nodeProperties);
-            const labelAboveSvg = labelAboveStyle.svg || {};
+            const labelAboveSvg = this._mergeVectorStyle(labelAboveStyle);
 
             // Extract styles from JSON (like main label does)
             const textColor = node.textcolor || node.text_color || labelAboveSvg.fill || '#000000';
@@ -432,6 +445,7 @@ ${svgDefs}
             const fontWeight = node.font_weight || node['font-weight'] || labelAboveSvg['font-weight'];
             const fontFamily = node.font_family || node['font-family'] || labelAboveSvg['font-family'];
             const textAnchor = labelAboveSvg['text-anchor'] || 'middle';
+            const lineHeight = labelAboveSvg['line-height'];
 
             let styleAttr = `class="node-text label-above" text-anchor="${textAnchor}" fill="${textColor}"`;
             if (fontSize) styleAttr += ` font-size="${fontSize}"`;
@@ -445,14 +459,14 @@ ${svgDefs}
             const effectiveFontSize = Number(fontSize) || 14;
             const yOffset = labelAboveSvg['y_offset'] !== undefined ? labelAboveSvg['y_offset'] : 9;
             const labelY = Number(top) - Number(yOffset) - (effectiveFontSize / 2);
-            const textContent = this.renderMultiLineText(node.label_above, centerX, labelY, effectiveFontSize);
+            const textContent = this.renderMultiLineText(node.label_above, centerX, labelY, effectiveFontSize, lineHeight);
             labelsSvg += `\n      <text x="${centerX}" y="${labelY}" ${styleAttr}>${textContent}</text>`;
         }
 
         if (node.label_below) {
             // Get label_below style from style system
             const labelBelowStyle = this.styleHandler.getStyleBranchAndModify(node.style, 'node.label_below', nodeProperties);
-            const labelBelowSvg = labelBelowStyle.svg || {};
+            const labelBelowSvg = this._mergeVectorStyle(labelBelowStyle);
 
             // Extract styles from JSON (like main label does)
             const textColor = node.textcolor || node.text_color || labelBelowSvg.fill || '#000000';
@@ -460,6 +474,7 @@ ${svgDefs}
             const fontWeight = node.font_weight || node['font-weight'] || labelBelowSvg['font-weight'];
             const fontFamily = node.font_family || node['font-family'] || labelBelowSvg['font-family'];
             const textAnchor = labelBelowSvg['text-anchor'] || 'middle';
+            const lineHeight = labelBelowSvg['line-height'];
 
             let styleAttr = `class="node-text label-below" text-anchor="${textAnchor}" fill="${textColor}"`;
             if (fontSize) styleAttr += ` font-size="${fontSize}"`;
@@ -474,7 +489,7 @@ ${svgDefs}
             const yOffset = labelBelowSvg['y_offset'] !== undefined ? labelBelowSvg['y_offset'] : 7;
             const nodeBottom = Number(top) + Number(height);
             const labelY = nodeBottom + Number(yOffset) + (effectiveFontSize / 2);
-            const textContent = this.renderMultiLineText(node.label_below, centerX, labelY, effectiveFontSize);
+            const textContent = this.renderMultiLineText(node.label_below, centerX, labelY, effectiveFontSize, lineHeight);
             labelsSvg += `\n      <text x="${centerX}" y="${labelY}" ${styleAttr}>${textContent}</text>`;
         }
 
@@ -628,9 +643,10 @@ ${svgDefs}
      * @param {number} x - X coordinate
      * @param {number} baselineY - Y coordinate for first line baseline
      * @param {number} fontSize - Font size for line height calculation
+     * @param {number} lineHeightMultiplier - Line height multiplier (default 1.2)
      * @returns {string} SVG text element with tspan children if multi-line
      */
-    renderMultiLineText(text, x, baselineY, fontSize = 14) {
+    renderMultiLineText(text, x, baselineY, fontSize = 14, lineHeightMultiplier = 1.2) {
         if (!text) return '';
 
         const lines = String(text).split('\n');
@@ -641,8 +657,7 @@ ${svgDefs}
         }
 
         // Multi-line - use tspan elements
-        // Line height is typically 1.2em, dy offset for each line after first
-        const lineHeight = fontSize * 1.2;
+        const lineHeight = fontSize * lineHeightMultiplier;
 
         return lines.map((line, index) => {
             if (index === 0) {
