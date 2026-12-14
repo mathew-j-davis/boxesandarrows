@@ -1,6 +1,6 @@
 # Visual Output Testing
 
-**Location:** `VISUAL-OUTPUT.txt`  
+**Location:** `test-output/VISUAL-OUTPUT.txt`  
 **Auto-generated:** Every test run  
 **Last Updated:** Auto-updated with timestamp
 
@@ -49,7 +49,7 @@ The visual output file contains 9 comprehensive tests:
 
 ## How to Review
 
-1. **Open the file:** `VISUAL-OUTPUT.txt`
+1. **Open the file:** `test-output/VISUAL-OUTPUT.txt`
 2. **Use a monospace font** (Courier, Consolas, Monaco, etc.)
 3. **Check each test section:**
    - Do the box-drawing characters align properly?
@@ -159,7 +159,8 @@ sections.push('');
 
 ```
 boxesandarrows/
-├── VISUAL-OUTPUT.txt          ⭐ Generated output here
+├── test-output/
+│   └── VISUAL-OUTPUT.txt      ⭐ Generated output here
 ├── tests/
 │   └── unit/
 │       └── text-visual-output.test.js  ← Generator
@@ -179,4 +180,4 @@ The visual output file can be:
 
 ---
 
-**Always review VISUAL-OUTPUT.txt after making rendering changes!** ✅
+**Always review test-output/VISUAL-OUTPUT.txt after making rendering changes!** ✅

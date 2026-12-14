@@ -7,35 +7,40 @@
  * - Flags can be REMOVED (AND NOT operation) for fill
  * - Text overlay ALWAYS overrides flags
  * - Convert to string ONLY at the END via render()
+ * - Extensible style system via StyleRegistry
  *
  * Based on chesh rendering architecture, adapted for JavaScript
  */
 
-const { BoxFlags, getBoxCharacter } = require('./text-box-drawing');
+const { BoxFlags } = require('./text-box-drawing');
+const { defaultRegistry } = require('./style-registry');
 
 /**
- * Grid cell storing directional flags (separate for each style/pattern) and optional text overlay
+ * Grid cell storing directional flags and optional text overlay
  *
- * Architecture: Separate stores for each style×pattern combination
- * - solid_light_flags, solid_heavy_flags (nodes, solid edges)
- * - dashed_light_flags, dashed_heavy_flags (dashed edges)
- * - Pattern rendering applied at getFinalChar() time
+ * Architecture: Flexible layer-based flag storage
+ * - Each style layer (solid-light, dashed-heavy, etc.) stores flags independently
+ * - StyleRegistry handles character selection and blending
+ * - Extensible to new styles without modifying GridCell
  */
 class GridCell {
-    constructor() {
-        // Direction flags: which directions have lines FROM this center point
-        // Tracked separately for each style×pattern combination
-        this.solid_light_flags = BoxFlags.SPACE;   // 0 = no solid light lines
-        this.solid_heavy_flags = BoxFlags.SPACE;   // 0 = no solid heavy lines
-        this.dashed_light_flags = BoxFlags.SPACE;  // 0 = no dashed light lines
-        this.dashed_heavy_flags = BoxFlags.SPACE;  // 0 = no dashed heavy lines
+    /**
+     * @param {StyleRegistry} [registry] - Style registry to use (defaults to global)
+     */
+    constructor(registry = null) {
+        // Direction flags stored per layer
+        // Map: layerName -> flags
+        this.flagLayers = new Map();
 
-        // Position in grid (needed for dash pattern calculation)
+        // Position in grid (needed for pattern calculation)
         this.row = 0;
         this.col = 0;
 
         // Overlay content (takes priority over flags)
         this.text = null;  // null = use flags, string = use text
+
+        // Style registry for character selection
+        this.registry = registry || defaultRegistry;
     }
 
     /**
@@ -45,37 +50,25 @@ class GridCell {
      */
     addFlags(newFlags, style = 'solid-light') {
         // Normalize style name (backward compatibility)
-        if (style === 'light') style = 'solid-light';
-        if (style === 'heavy') style = 'solid-heavy';
+        const layerName = this.registry.normalizeStyleName(style);
 
-        switch (style) {
-            case 'solid-light':
-                this.solid_light_flags |= newFlags;
-                break;
-            case 'solid-heavy':
-                this.solid_heavy_flags |= newFlags;
-                break;
-            case 'dashed-light':
-                this.dashed_light_flags |= newFlags;
-                break;
-            case 'dashed-heavy':
-                this.dashed_heavy_flags |= newFlags;
-                break;
-            default:
-                this.solid_light_flags |= newFlags;
-        }
+        // Get current flags for this layer
+        const currentFlags = this.flagLayers.get(layerName) || BoxFlags.SPACE;
+
+        // Add new flags (bitwise OR)
+        this.flagLayers.set(layerName, currentFlags | newFlags);
     }
 
     /**
      * Remove direction flags (AND NOT operation)
-     * Removes from ALL style stores (solid and dashed, light and heavy)
+     * Removes from ALL layers
      * @param {number} removeFlags - Flags to remove
      */
     removeFlags(removeFlags) {
-        this.solid_light_flags &= ~removeFlags;
-        this.solid_heavy_flags &= ~removeFlags;
-        this.dashed_light_flags &= ~removeFlags;
-        this.dashed_heavy_flags &= ~removeFlags;
+        // Remove from all layers
+        for (const [layerName, currentFlags] of this.flagLayers.entries()) {
+            this.flagLayers.set(layerName, currentFlags & ~removeFlags);
+        }
     }
 
     /**
@@ -88,9 +81,8 @@ class GridCell {
 
     /**
      * Get final character for rendering
-     * Priority: text overlay > solid > dashed > space
-     * Special: Pure dashed segments use special characters (╴ for horizontal, ╎ for vertical)
-     * Intersections/corners always use normal junction characters
+     * Uses StyleRegistry to select character based on active layers
+     * Priority: text overlay > registry selection
      * @returns {string} - Character to render
      */
     getFinalChar() {
@@ -99,48 +91,8 @@ class GridCell {
             return this.text;
         }
 
-        // Priority 2: Merge solid and dashed (solid takes priority)
-        const final_light = this.solid_light_flags | this.dashed_light_flags;
-        const final_heavy = this.solid_heavy_flags | this.dashed_heavy_flags;
-
-        // If nothing, return space
-        if (final_light === BoxFlags.SPACE && final_heavy === BoxFlags.SPACE) {
-            return ' ';
-        }
-
-        // Priority 3: Check for PURE dashed segments (no solid, no intersections)
-        // These get special dashed characters instead of normal lines
-        if (this.solid_light_flags === BoxFlags.SPACE &&
-            this.solid_heavy_flags === BoxFlags.SPACE) {
-
-            // Pure horizontal light dashed (LEFT|RIGHT only, no other flags)
-            if (this.dashed_light_flags === BoxFlags.HORIZONTAL &&
-                this.dashed_heavy_flags === BoxFlags.SPACE) {
-                return '╴';  // Left-only stub creates dashed appearance
-            }
-
-            // Pure vertical light dashed (UP|DOWN only, no other flags)
-            if (this.dashed_light_flags === BoxFlags.VERTICAL &&
-                this.dashed_heavy_flags === BoxFlags.SPACE) {
-                return '╎';  // U+254E Box Drawings Light Dashed Vertical
-            }
-
-            // Pure horizontal heavy dashed
-            if (this.dashed_heavy_flags === BoxFlags.HORIZONTAL &&
-                this.dashed_light_flags === BoxFlags.SPACE) {
-                return '╸';  // Heavy left-only stub
-            }
-
-            // Pure vertical heavy dashed
-            if (this.dashed_heavy_flags === BoxFlags.VERTICAL &&
-                this.dashed_light_flags === BoxFlags.SPACE) {
-                return '╏';  // U+254F Box Drawings Heavy Dashed Vertical
-            }
-        }
-
-        // Priority 4: Everything else (corners, intersections, solid lines)
-        // Use normal box-drawing character lookup
-        return getBoxCharacter(final_light, final_heavy);
+        // Priority 2: Use registry to select character from active layers
+        return this.registry.selectCharacter(this.flagLayers, this.row, this.col);
     }
 
     /**
@@ -148,7 +100,9 @@ class GridCell {
      * @returns {number}
      */
     get light_flags() {
-        return this.solid_light_flags | this.dashed_light_flags;
+        const solidLight = this.flagLayers.get('solid-light') || BoxFlags.SPACE;
+        const dashedLight = this.flagLayers.get('dashed-light') || BoxFlags.SPACE;
+        return solidLight | dashedLight;
     }
 
     /**
@@ -156,7 +110,41 @@ class GridCell {
      * @returns {number}
      */
     get heavy_flags() {
-        return this.solid_heavy_flags | this.dashed_heavy_flags;
+        const solidHeavy = this.flagLayers.get('solid-heavy') || BoxFlags.SPACE;
+        const dashedHeavy = this.flagLayers.get('dashed-heavy') || BoxFlags.SPACE;
+        return solidHeavy | dashedHeavy;
+    }
+
+    /**
+     * Backward compatibility: get solid light flags
+     * @returns {number}
+     */
+    get solid_light_flags() {
+        return this.flagLayers.get('solid-light') || BoxFlags.SPACE;
+    }
+
+    /**
+     * Backward compatibility: get solid heavy flags
+     * @returns {number}
+     */
+    get solid_heavy_flags() {
+        return this.flagLayers.get('solid-heavy') || BoxFlags.SPACE;
+    }
+
+    /**
+     * Backward compatibility: get dashed light flags
+     * @returns {number}
+     */
+    get dashed_light_flags() {
+        return this.flagLayers.get('dashed-light') || BoxFlags.SPACE;
+    }
+
+    /**
+     * Backward compatibility: get dashed heavy flags
+     * @returns {number}
+     */
+    get dashed_heavy_flags() {
+        return this.flagLayers.get('dashed-heavy') || BoxFlags.SPACE;
     }
 }
 

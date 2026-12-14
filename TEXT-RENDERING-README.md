@@ -231,7 +231,7 @@ console.log(canvas.render());
 # All tests (includes visual output generation)
 npm test
 
-# Generate visual output only (creates VISUAL-OUTPUT.txt)
+# Generate visual output only (creates test-output/VISUAL-OUTPUT.txt)
 npm run test:visual
 
 # Specific test suites
@@ -243,7 +243,7 @@ npm test -- tests/unit/text-edge-renderer.test.js
 npm test -- tests/unit/text-rendering-integration.test.js
 ```
 
-**📄 Visual Output File:** `VISUAL-OUTPUT.txt`
+**📄 Visual Output File:** `test-output/VISUAL-OUTPUT.txt`
 - Auto-generated with every test run
 - Contains 9 comprehensive visual examples
 - Review this file to verify rendering correctness

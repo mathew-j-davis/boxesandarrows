@@ -2,7 +2,7 @@
  * Visual Output Generator
  *
  * This test generates a comprehensive visual output file showing all rendering features.
- * Output saved to: VISUAL-OUTPUT.txt
+ * Output saved to: test-output/VISUAL-OUTPUT.txt
  *
  * Run with: npm test -- tests/unit/text-visual-output.test.js
  */
@@ -14,7 +14,7 @@ const NodeRenderer = require('../../src/renderers/text-node-renderer');
 const EdgeRenderer = require('../../src/renderers/text-edge-renderer');
 
 describe('Visual Output Generator', () => {
-    const OUTPUT_FILE = path.join(__dirname, '../../VISUAL-OUTPUT.txt');
+    const OUTPUT_FILE = path.join(__dirname, '../../test-output/VISUAL-OUTPUT.txt');
 
     it('should generate comprehensive visual output file', () => {
         const sections = [];

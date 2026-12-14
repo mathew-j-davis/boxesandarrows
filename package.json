@@ -8,7 +8,7 @@
     "test": "jest --forceExit --detectOpenHandles",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
-    "test:visual": "jest --forceExit --detectOpenHandles tests/unit/text-visual-output.test.js && echo '\n📄 Visual output: VISUAL-OUTPUT.txt'"
+    "test:visual": "jest --forceExit --detectOpenHandles tests/unit/text-visual-output.test.js && echo '\n📄 Visual output: test-output/VISUAL-OUTPUT.txt'"
   },
   "dependencies": {
     "@open-pencil/drawio": "^0.17.0",
