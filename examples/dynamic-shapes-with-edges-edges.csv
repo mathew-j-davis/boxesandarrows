@@ -1,0 +1,3 @@
+from,to,label,start_anchor_custom,end_anchor_custom
+input,stack3,Data In,E,W
+stack3,output,Data Out,E,W

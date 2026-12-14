@@ -1,6 +1,7 @@
 const VectorRenderer = require('./vector-renderer');
 const DrawioBuilder = require('./drawio-builder');
 const DrawioStyleMapper = require('./drawio-style-mapper');
+const CustomShapeLoader = require('./custom-shape-loader');
 
 /**
  * Draw.io Renderer
@@ -16,6 +17,7 @@ class DrawioRenderer extends VectorRenderer {
         super(options);  // VectorRenderer sets up layout, style handler, logging
 
         this.styleMapper = new DrawioStyleMapper();
+        this.customShapeLoader = new CustomShapeLoader(options);
 
         // Canvas margins for draw.io output
         this.CANVAS_MARGIN_X = 50;
@@ -94,6 +96,14 @@ class DrawioRenderer extends VectorRenderer {
 
         // Convert nodes Map to array
         const nodesArray = Array.from(this.nodes.values());
+
+        // Load custom shapes used by any nodes
+        const customShapes = this.customShapeLoader.loadShapesForNodes(nodesArray);
+        if (customShapes.size > 0) {
+            this.log(`Loaded ${customShapes.size} custom shapes`);
+            // Pass custom shapes to builder
+            builder.setCustomShapes(customShapes);
+        }
 
         // Add all nodes
         for (const node of nodesArray) {
@@ -205,6 +215,10 @@ class DrawioRenderer extends VectorRenderer {
             }
         }
 
+        // Handle custom shape parameters
+        let customParams = node.custom || undefined;
+        let isCustomShape = this.customShapeLoader.isCustomShape(node.shape);
+
         return {
             id: node.name,
             label: nodeLabel,  // May be empty if hide_label is true
@@ -226,7 +240,12 @@ class DrawioRenderer extends VectorRenderer {
             labelBelow: node.label_below,
             labelAboveStyles: labelAboveStyles,  // Mapped label_above styles
             labelBelowStyles: labelBelowStyles,  // Mapped label_below styles
-            svgContent: svgContent  // Actual SVG file content for embedding
+            svgContent: svgContent,  // Actual SVG file content for embedding
+            // Custom shape parameters
+            customParams: customParams,  // Parameters from custom.* columns
+            isCustomShape: isCustomShape,  // Flag for DrawioBuilder
+            // Draw.io shape file specification (from drawio.shape columns)
+            drawioShape: node.drawioShape  // { path, type, params }
         };
     }
 
@@ -246,7 +265,12 @@ class DrawioRenderer extends VectorRenderer {
             waypoints: edge.waypoints || [],  // Pass through calculated waypoints
             curved: edge.waypoints && edge.waypoints.some(wp => wp.isControl),  // Curved if has control points
             startAnchor: edge.start_anchor,  // Pass through anchor information
-            endAnchor: edge.end_anchor
+            endAnchor: edge.end_anchor,
+            // Custom shape anchor points (name and index-based)
+            start_anchor_custom: edge.start_anchor_custom,
+            end_anchor_custom: edge.end_anchor_custom,
+            start_anchor_index: edge.start_anchor_index,
+            end_anchor_index: edge.end_anchor_index
         };
     }
 }

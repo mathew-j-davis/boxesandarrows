@@ -7,7 +7,8 @@
     "start": "node src/index.js -n data/nodes.csv -e data/edges.csv -m data/map.csv -o output/diagram -s style-latex.json",
     "test": "jest --forceExit --detectOpenHandles",
     "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage"
+    "test:coverage": "jest --coverage",
+    "test:visual": "jest --forceExit --detectOpenHandles tests/unit/text-visual-output.test.js && echo '\n📄 Visual output: VISUAL-OUTPUT.txt'"
   },
   "dependencies": {
     "@open-pencil/drawio": "^0.17.0",

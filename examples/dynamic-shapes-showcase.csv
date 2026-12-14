@@ -1,0 +1,7 @@
+name,label,drawio.shape,drawio.shape.type,custom.count,custom.spacing,custom.radius,x,y,w,h,fillColor,strokeColor
+stack2,Stack: 2 boxes,custom-shapes-js/stacked-boxes.js,dynamic,2,0.2,,50,50,100,120,#dae8fc,#6c8ebf
+stack3,Stack: 3 boxes,custom-shapes-js/stacked-boxes.js,dynamic,3,0.1,,200,50,100,150,#d5e8d4,#82b366
+stack5,Stack: 5 boxes,custom-shapes-js/stacked-boxes.js,dynamic,5,0.05,,350,50,100,200,#fff2cc,#d6b656
+round1,Small Radius,custom-shapes-js/rounded-box.js,dynamic,,,0.05,50,300,100,100,#e1d5e7,#9673a6
+round2,Medium Radius,custom-shapes-js/rounded-box.js,dynamic,,,0.15,200,300,100,100,#f8cecc,#b85450
+round3,Large Radius,custom-shapes-js/rounded-box.js,dynamic,,,0.3,350,300,100,100,#dae8fc,#6c8ebf

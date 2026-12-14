@@ -1,0 +1,28 @@
+\documentclass{standalone}
+\usepackage{tikz}
+\usepackage{adjustbox}
+\usepackage{helvet}  
+\usepackage{sansmathfonts}  
+\renewcommand{\familydefault}{\sfdefault}  
+\usetikzlibrary{arrows.meta,calc,decorations.pathmorphing}
+\usetikzlibrary{shapes.geometric, shapes.arrows}
+\usepackage[svgnames]{xcolor}
+
+\definecolor{colorE3F2FD}{HTML}{E3F2FD}
+\definecolor{color1976D2}{HTML}{1976D2}
+\definecolor{colorFCE4EC}{HTML}{FCE4EC}
+\definecolor{colorC2185B}{HTML}{C2185B}
+\definecolor{colorF5F5F5}{HTML}{F5F5F5}
+\definecolor{color616161}{HTML}{616161}
+\begin{document}
+\begin{tikzpicture}
+\useasboundingbox (-2,-2) rectangle (5,5);
+
+
+
+\node[minimum width=2cm, minimum height=2cm, shape=custom.rounded-cross, fill=colorE3F2FD, draw=color1976D2] (cross1) at (0,0) {\adjustbox{max width=2cm, max height=2cm}{Thin Cross}};
+\node[minimum width=2cm, minimum height=2cm, shape=custom.rounded-cross, fill=colorFCE4EC, draw=colorC2185B] (cross2) at (3,0) {\adjustbox{max width=2cm, max height=2cm}{Thick Cross}};
+\node[minimum width=2cm, minimum height=2cm, shape=rectangle, fill=colorF5F5F5, draw=color616161] (rect1) at (0,3) {\adjustbox{max width=2cm, max height=2cm}{Standard Box}};
+
+\end{tikzpicture}
+\end{document}

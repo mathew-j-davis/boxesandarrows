@@ -14,12 +14,25 @@ class DrawioBuilder {
         this.cells = [];
         this.cellIdCounter = 2; // 0 and 1 are reserved for root cells
         this.drawioModule = null; // Will be loaded via dynamic import
+        this.customShapes = null; // Will be set if custom shapes are used
+
+        // Store custom shape connection points for anchor resolution
+        // Map: nodeName -> { anchorName -> {x, y}, anchorIndex -> {x, y} }
+        this.customAnchors = new Map();
 
         // Label positioning uses consistent behavior across renderers:
         // y_offset is the gap in pixels (not a ratio)
         // For label_above: gap from baseline to node top
         // For label_below: gap from node bottom to text top
         // Uses existing y_offset attribute name for consistency with other positioning
+    }
+
+    /**
+     * Set custom shapes to embed in the diagram
+     * @param {Map} customShapes - Map of shapeName -> shapeData from CustomShapeLoader
+     */
+    setCustomShapes(customShapes) {
+        this.customShapes = customShapes;
     }
 
     /**
@@ -289,8 +302,122 @@ class DrawioBuilder {
             whiteSpace: 'wrap'
         };
 
+        // Check if this node has drawio.shape specification (file-path based)
+        if (node.drawioShape && node.drawioShape.path) {
+            const { path, type, params } = node.drawioShape;
+            const fs = require('fs');
+            const pathModule = require('path');
+
+            // Resolve path relative to working directory
+            const resolvedPath = pathModule.resolve(path);
+
+            if (!fs.existsSync(resolvedPath)) {
+                console.warn(`Draw.io shape file not found: ${path}, using rectangle`);
+                style.shape = 'rectangle';
+            } else {
+                try {
+                    if (type === 'static') {
+                        // Phase 1: Load XML, encode, embed
+                        const shapeXml = fs.readFileSync(resolvedPath, 'utf-8');
+                        const { encodeStencil } = require('../../scripts/encode-shape');
+                        const stencilEncoded = encodeStencil(shapeXml);
+                        style.shape = `stencil(${stencilEncoded})`;
+
+                        // Extract and store connection points for custom anchor resolution
+                        this._extractConnectionPoints(node.id, shapeXml);
+
+                        // Apply colors
+                        if (node.fillColor !== undefined) {
+                            style.fillColor = node.fillColor;
+                        }
+                        if (node.strokeColor !== undefined) {
+                            style.strokeColor = node.strokeColor;
+                        }
+                        if (node.strokeWidth !== undefined) {
+                            if (node.strokeWidth === 0 || node.strokeWidth === '0') {
+                                style.strokeColor = 'none';
+                            } else {
+                                style.strokeWidth = node.strokeWidth;
+                            }
+                        }
+                    } else if (type === 'dynamic') {
+                        // Phase 2: Execute JS, capture geometry, encode
+                        const ShapeExecutor = require('./shape-executor');
+
+                        // Execute JavaScript shape with parameters
+                        const shapeXml = ShapeExecutor.execute(
+                            resolvedPath,
+                            100,  // width
+                            100,  // height
+                            params || {}  // custom.* parameters
+                        );
+
+                        // Encode and embed
+                        const { encodeStencil } = require('../../scripts/encode-shape');
+                        const stencilEncoded = encodeStencil(shapeXml);
+                        style.shape = `stencil(${stencilEncoded})`;
+
+                        // Extract and store connection points for custom anchor resolution
+                        this._extractConnectionPoints(node.id, shapeXml);
+
+                        // Apply colors
+                        if (node.fillColor !== undefined) {
+                            style.fillColor = node.fillColor;
+                        }
+                        if (node.strokeColor !== undefined) {
+                            style.strokeColor = node.strokeColor;
+                        }
+                        if (node.strokeWidth !== undefined) {
+                            if (node.strokeWidth === 0 || node.strokeWidth === '0') {
+                                style.strokeColor = 'none';
+                            } else {
+                                style.strokeWidth = node.strokeWidth;
+                            }
+                        }
+                    } else if (type === 'svg') {
+                        // Phase 3: Embed SVG (Future)
+                        console.warn(`SVG shapes not yet implemented: ${path}, using rectangle`);
+                        style.shape = 'rectangle';
+                    } else {
+                        console.warn(`Unknown draw.io shape type: ${type}, using rectangle`);
+                        style.shape = 'rectangle';
+                    }
+                } catch (error) {
+                    console.error(`Error loading draw.io shape from ${path}:`, error.message);
+                    style.shape = 'rectangle';
+                }
+            }
+        }
+        // Handle custom parameterized shapes (custom.shape-name) - Phase 2
+        else if (node.isCustomShape && node.customParams) {
+            // Set the shape to the draw.io shape ID
+            // e.g., custom.rounded-cross -> mxgraph.custom.rounded_cross
+            const CustomShapeLoader = require('./custom-shape-loader');
+            const loader = new CustomShapeLoader();
+            style.shape = loader.toDrawioShapeId(node.shape);
+
+            // Add custom parameters to the style
+            // These will be read by the shape's paintVertexShape method
+            for (const [paramName, paramValue] of Object.entries(node.customParams)) {
+                // Convert kebab-case to camelCase for parameter names
+                // delivery-team -> deliveryTeam (but most are already camelCase like thickness)
+                const camelParamName = paramName.includes('-')
+                    ? paramName.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase())
+                    : paramName;
+
+                style[camelParamName] = String(paramValue);
+            }
+
+            // Still allow fill and stroke overrides
+            if (node.fillColor !== undefined) {
+                style.fillColor = node.fillColor;
+            }
+            if (node.strokeColor !== undefined) {
+                style.strokeColor = node.strokeColor;
+            }
+        }
         // Handle custom shapes with embedded SVG
-        if (node.shape === 'custom' && node.svgContent) {
+        else if (node.shape === 'custom' && node.svgContent) {
             // Draw.io requires URL-encoded SVG (not base64!)
             // Remove XML declaration and clean the SVG
             let cleanSvg = node.svgContent
@@ -466,8 +593,20 @@ class DrawioBuilder {
             style.dashed = '1';
         }
 
-        // Set exit/entry points based on anchors
-        const exitPoint = this._anchorToExitPoint(edge.startAnchor);
+        // Set exit/entry points based on custom anchors (priority) or standard anchors
+        // Custom anchors: for custom shapes with named/indexed connection points
+        let exitPoint = null;
+        let entryPoint = null;
+
+        // Try custom anchor first (from custom shapes)
+        if (edge.start_anchor_custom || edge.start_anchor_index !== undefined) {
+            exitPoint = this._resolveCustomAnchor(edge.from, edge.start_anchor_custom, edge.start_anchor_index);
+        }
+        // Fall back to standard anchor
+        if (!exitPoint) {
+            exitPoint = this._anchorToExitPoint(edge.startAnchor);
+        }
+
         if (exitPoint) {
             style.exitX = String(exitPoint.x);
             style.exitY = String(exitPoint.y);
@@ -476,7 +615,15 @@ class DrawioBuilder {
             style.exitPerimeter = '0';
         }
 
-        const entryPoint = this._anchorToExitPoint(edge.endAnchor);
+        // Try custom anchor first (from custom shapes)
+        if (edge.end_anchor_custom || edge.end_anchor_index !== undefined) {
+            entryPoint = this._resolveCustomAnchor(edge.to, edge.end_anchor_custom, edge.end_anchor_index);
+        }
+        // Fall back to standard anchor
+        if (!entryPoint) {
+            entryPoint = this._anchorToExitPoint(edge.endAnchor);
+        }
+
         if (entryPoint) {
             style.entryX = String(entryPoint.x);
             style.entryY = String(entryPoint.y);
@@ -486,6 +633,81 @@ class DrawioBuilder {
         }
 
         return style;
+    }
+
+    /**
+     * Extract connection points from shape XML and store for anchor resolution
+     * @private
+     * @param {string} nodeId - Node ID
+     * @param {string} shapeXml - Shape XML content
+     */
+    _extractConnectionPoints(nodeId, shapeXml) {
+        const anchors = {
+            byName: {},
+            byIndex: []
+        };
+
+        // Extract all <constraint> tags
+        const constraintRegex = /<constraint([^>]*)>/g;
+        let match;
+        let index = 0;
+
+        while ((match = constraintRegex.exec(shapeXml)) !== null) {
+            const constraintAttrs = match[1];
+
+            // Extract x, y, and name attributes
+            const xMatch = constraintAttrs.match(/x="([^"]+)"/);
+            const yMatch = constraintAttrs.match(/y="([^"]+)"/);
+            const nameMatch = constraintAttrs.match(/name="([^"]+)"/);
+
+            if (xMatch && yMatch) {
+                const point = {
+                    x: parseFloat(xMatch[1]),
+                    y: parseFloat(yMatch[1])
+                };
+
+                // Store by index
+                anchors.byIndex[index] = point;
+
+                // Store by name if present
+                if (nameMatch) {
+                    anchors.byName[nameMatch[1]] = point;
+                }
+
+                index++;
+            }
+        }
+
+        // Store in map
+        this.customAnchors.set(nodeId, anchors);
+    }
+
+    /**
+     * Resolve custom anchor point from stored connection points
+     * @private
+     * @param {string} nodeName - Node name to find shape for
+     * @param {string} anchorName - Anchor name (e.g., "N", "E", "S", "W")
+     * @param {number} anchorIndex - Anchor index (0-based)
+     * @returns {object|null} - {x, y} coordinates (0-1 normalized) or null
+     */
+    _resolveCustomAnchor(nodeName, anchorName, anchorIndex) {
+        // Look up stored anchors for this node
+        const anchors = this.customAnchors.get(nodeName);
+        if (!anchors) {
+            return null;
+        }
+
+        // Try by name first (priority)
+        if (anchorName && anchors.byName[anchorName]) {
+            return anchors.byName[anchorName];
+        }
+
+        // Try by index
+        if (anchorIndex !== undefined && anchors.byIndex[anchorIndex]) {
+            return anchors.byIndex[anchorIndex];
+        }
+
+        return null;
     }
 
     /**
@@ -575,8 +797,49 @@ class DrawioBuilder {
         };
 
         // Write the file
-        const xml = this.drawioModule.writeDrawIOFile(file);
+        let xml = this.drawioModule.writeDrawIOFile(file);
+
+        // If custom shapes are used, embed their JavaScript
+        if (this.customShapes && this.customShapes.size > 0) {
+            xml = this._embedCustomShapes(xml);
+        }
+
         fs.writeFileSync(outputPath, xml, 'utf8');
+    }
+
+    /**
+     * Embed custom shape JavaScript definitions into the XML
+     * @private
+     * @param {string} xml - Original XML content
+     * @returns {string} - XML with embedded JavaScript
+     */
+    _embedCustomShapes(xml) {
+        // Collect all JavaScript from custom shapes
+        const jsBlocks = [];
+
+        for (const [shapeName, shapeData] of this.customShapes) {
+            jsBlocks.push(`// Custom shape: ${shapeName}`);
+            jsBlocks.push(shapeData.js);
+            jsBlocks.push(''); // Blank line separator
+        }
+
+        const combinedJS = jsBlocks.join('\n');
+
+        // Wrap JavaScript in CDATA section for XML
+        const scriptBlock = `<script type="text/javascript"><![CDATA[
+${combinedJS}
+]]></script>`;
+
+        // Insert the script block before the closing </mxfile> tag
+        // The @open-pencil/drawio library writes <mxfile ...>...</mxfile>
+        const insertionPoint = xml.lastIndexOf('</mxfile>');
+        if (insertionPoint !== -1) {
+            xml = xml.slice(0, insertionPoint) + scriptBlock + '\n' + xml.slice(insertionPoint);
+        } else {
+            console.warn('Could not find </mxfile> tag to embed custom shapes');
+        }
+
+        return xml;
     }
 }
 

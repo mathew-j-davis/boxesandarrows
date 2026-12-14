@@ -1,0 +1,4 @@
+name,label,drawio.shape,drawio.shape.type,custom.count,custom.spacing,x,y,w,h,fillColor,strokeColor
+input,Input,custom-shapes-xml/diamond.xml,static,,,50,100,80,80,#dae8fc,#6c8ebf
+stack3,Process Stack,custom-shapes-js/stacked-boxes.js,dynamic,3,0.1,250,50,100,150,#d5e8d4,#82b366
+output,Output,custom-shapes-xml/diamond.xml,static,,,450,100,80,80,#f8cecc,#b85450

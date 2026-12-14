@@ -18,29 +18,86 @@ class NodeReader {
 
     static async readRecordsFromCsv(nodeFile) {
         const records = await CsvReader.readFile(nodeFile);
-        
-        // Process each record for dynamic properties
+
+        // Process each record for dynamic properties, custom shape parameters, and drawio.shape
         return records.map(record => {
             const dynamicProps = [];
-            
+            const customParams = {};
+            let drawioShapeInfo = null;
+
             // Scan for dynamic property patterns (keys starting with underscore)
+            // AND custom shape parameters (keys starting with custom.)
+            // AND drawio.shape columns
             for (const [key, value] of Object.entries(record)) {
                 if (key.startsWith('_') && DynamicPropertyParser.isDynamicProperty(key)) {
                     const property = DynamicPropertyParser.parse(key, value);
                     dynamicProps.push(property);
+                } else if (key.startsWith('custom.') && value && value.trim() !== '') {
+                    // Extract custom shape parameter
+                    // custom.thickness -> thickness
+                    const paramName = key.substring(7);
+                    customParams[paramName] = this._parseCustomParamValue(value);
+                } else if (key === 'drawio.shape' && value && value.trim() !== '') {
+                    // Start building drawio shape info
+                    drawioShapeInfo = {
+                        path: value.trim()
+                    };
+                } else if (key === 'drawio.shape.type' && value && value.trim() !== '') {
+                    // Add type to existing or new drawio shape info
+                    if (!drawioShapeInfo) {
+                        drawioShapeInfo = {};
+                    }
+                    drawioShapeInfo.type = value.trim();
                 }
             }
-            
+
+            const result = { ...record };
+
             // Add dynamic properties to record if any were found
             if (dynamicProps.length > 0) {
-                return {
-                    ...record,
-                    _dynamicProperties: dynamicProps
-                };
+                result._dynamicProperties = dynamicProps;
             }
-            
-            return record;
+
+            // Add custom parameters if any were found
+            if (Object.keys(customParams).length > 0) {
+                result.custom = customParams;
+            }
+
+            // Add drawio shape info if found
+            if (drawioShapeInfo && drawioShapeInfo.path) {
+                // Set default type to 'static' if not specified
+                if (!drawioShapeInfo.type) {
+                    drawioShapeInfo.type = 'static';
+                }
+                // Add custom parameters to drawio shape info
+                drawioShapeInfo.params = customParams;
+                result.drawioShape = drawioShapeInfo;
+            }
+
+            return result;
         });
+    }
+
+    /**
+     * Parse a custom parameter value and detect its type
+     * @private
+     * @param {string} value - Value from CSV
+     * @returns {*} - Parsed value (string, number, or boolean)
+     */
+    static _parseCustomParamValue(value) {
+        const trimmed = value.trim();
+
+        // Boolean
+        if (trimmed === 'true') return true;
+        if (trimmed === 'false') return false;
+
+        // Number
+        if (!isNaN(trimmed) && trimmed !== '') {
+            return parseFloat(trimmed);
+        }
+
+        // String
+        return trimmed;
     }
 
         /**
@@ -184,6 +241,11 @@ class NodeReader {
         // Add dynamic properties to nodeProperties
         if (record._dynamicProperties) {
             nodeProperties._dynamicProperties = record._dynamicProperties;
+        }
+
+        // Add drawio shape info to nodeProperties
+        if (record.drawioShape) {
+            nodeProperties.drawioShape = record.drawioShape;
         }
 
         return new Node(nodeProperties);

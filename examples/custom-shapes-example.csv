@@ -1,0 +1,15 @@
+name,label,shape,x,y,w,h,fill,stroke,custom.thickness,custom.top-ratio,custom.depth,custom.head-size,custom.notch-depth,custom.direction
+cross1,Thin Cross,custom.rounded-cross,0,0,1,1,#e3f2fd,#1976d2,0.15,,,,,
+cross2,Normal Cross,custom.rounded-cross,2,0,1,1,#fff3e0,#f57c00,0.3,,,,,
+cross3,Thick Cross,custom.rounded-cross,4,0,1,1,#fce4ec,#c2185b,0.45,,,,,
+db1,Flat Database,custom.cylinder,0,2,1.5,1.5,#e8f5e9,#43a047,,0.1,0.05,,
+db2,Normal Database,custom.cylinder,2,2,1.5,1.5,#e1f5fe,#0288d1,,0.2,0.15,,
+db3,Deep Database,custom.cylinder,4,2,1.5,1.5,#f3e5f5,#8e24aa,,0.3,0.3,,
+arrow1,Right Arrow,custom.arrow-block,0,4,2,0.8,#fff9c4,#f9a825,,,,0.25,0.1,right
+arrow2,Left Arrow,custom.arrow-block,3,4,2,0.8,#ffebee,#e53935,,,,0.35,0.2,left
+arrow3,Up Arrow,custom.arrow-block,0,6,0.8,2,#e0f2f1,#00897b,,,,0.3,0.15,up
+arrow4,Down Arrow,custom.arrow-block,2,6,0.8,2,#fce4ec,#ad1457,,,,0.4,0.25,down
+rect1,Standard Box,rectangle,4,6,1.5,1,#f5f5f5,#616161,,,,,
+ellipse1,Standard Ellipse,ellipse,0,8,1,1,#ede7f6,#5e35b1,,,,,
+server,Web Server,custom.rounded-cross,2,8,1.2,1.2,#e3f2fd,#1976d2,0.25,,,,,
+db,Database,custom.cylinder,4,8,1.2,1.2,#e1f5fe,#0288d1,,0.18,0.12,,

@@ -1,0 +1,5 @@
+name,label,drawio.shape,drawio.shape.type,x,y,w,h,fillColor,strokeColor
+api,API Gateway,custom-shapes-xml/cross.xml,static,100,100,100,100,#dae8fc,#6c8ebf
+db,Database,custom-shapes-xml/hexagon.xml,static,350,100,100,100,#d5e8d4,#82b366
+cache,Cache,custom-shapes-xml/diamond.xml,static,225,300,100,100,#fff2cc,#d6b656
+service,Service,custom-shapes-xml/octagon.xml,static,100,500,100,100,#e1d5e7,#9673a6

@@ -269,6 +269,12 @@ class EdgeReader {
                 to_name: record.to.replace(/\W/g, '_'),
                 label_justify: record.label_justify,
 
+                // Custom shape anchor points (for drawio.shape custom shapes)
+                start_anchor_custom: record.start_anchor_custom,  // Name-based (e.g., "N", "E", "S", "W")
+                end_anchor_custom: record.end_anchor_custom,
+                start_anchor_index: record.start_anchor_index !== undefined ? parseInt(record.start_anchor_index) : undefined,  // Index-based (0, 1, 2...)
+                end_anchor_index: record.end_anchor_index !== undefined ? parseInt(record.end_anchor_index) : undefined,
+
                 // Initialize output storage
                 rendered_output: ''
             };
