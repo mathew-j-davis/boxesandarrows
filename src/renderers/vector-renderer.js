@@ -49,6 +49,60 @@ class VectorRenderer extends RendererBase {
     }
 
     /**
+     * Convert anchor position to top-left corner position
+     * Handles asymmetric per-side padding correctly
+     *
+     * @param {Object} node - Node with position, dimensions, anchorVector
+     * @returns {{x: number, y: number}} - Top-left position
+     */
+    _anchorToTopLeft(node) {
+        const anchorX = node.position.xScaled;
+        const anchorY = node.position.yScaled;
+        const width = node.dimensions.widthScaled;
+        const height = node.dimensions.heightScaled;
+        const anchorVector = node.anchorVector || { x: 0, y: 0 };
+        const paddingSides = node.dimensions.paddingSides || { left: 0, top: 0, right: 0, bottom: 0 };
+
+        // Calculate base dimensions (without padding)
+        const basePaddingW = paddingSides.left + paddingSides.right;
+        const basePaddingH = paddingSides.top + paddingSides.bottom;
+        const baseWidth = width - basePaddingW;
+        const baseHeight = height - basePaddingH;
+
+        // Calculate offset from anchor to top-left
+        let anchorOffsetX, anchorOffsetY;
+
+        // X direction
+        if (anchorVector.x === -1) {
+            // West: anchor at left edge
+            anchorOffsetX = 0;
+        } else if (anchorVector.x === 1) {
+            // East: anchor at right edge
+            anchorOffsetX = width;
+        } else {
+            // Center: anchor at horizontal center of base + left padding
+            anchorOffsetX = paddingSides.left + baseWidth / 2;
+        }
+
+        // Y direction
+        if (anchorVector.y === 1) {
+            // North: anchor at top edge (math coords: +1 = top)
+            anchorOffsetY = 0;
+        } else if (anchorVector.y === -1) {
+            // South: anchor at bottom edge (math coords: -1 = bottom)
+            anchorOffsetY = height;
+        } else {
+            // Middle: anchor at vertical center of base + top padding
+            anchorOffsetY = paddingSides.top + baseHeight / 2;
+        }
+
+        return {
+            x: anchorX - anchorOffsetX,
+            y: anchorY - anchorOffsetY
+        };
+    }
+
+    /**
      * Extract a style property with fallback chain
      * Priority: node CSV property -> style system -> default
      *

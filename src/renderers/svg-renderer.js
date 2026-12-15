@@ -77,36 +77,11 @@ class SvgRenderer extends VectorRenderer {
         for (const node of nodesArray) {
             const width = node.dimensions.widthScaled;
             const height = node.dimensions.heightScaled;
-            const anchorVector = node.anchorVector || { x: 0, y: 0 };
-            const paddingSides = node.dimensions.paddingSides || { left: 0, top: 0, right: 0, bottom: 0 };
 
-            // Calculate node bounds using SVG coordinate system (flipped Y)
-            // With asymmetric padding, must account for padding distribution
-            const basePaddingW = paddingSides.left + paddingSides.right;
-            const basePaddingH = paddingSides.top + paddingSides.bottom;
-            const baseWidth = width - basePaddingW;
-            const baseHeight = height - basePaddingH;
-
-            let anchorOffsetX, anchorOffsetY;
-
-            if (anchorVector.x === -1) {
-                anchorOffsetX = 0;
-            } else if (anchorVector.x === 1) {
-                anchorOffsetX = width;
-            } else {
-                anchorOffsetX = paddingSides.left + baseWidth / 2;
-            }
-
-            if (anchorVector.y === 1) {
-                anchorOffsetY = 0;
-            } else if (anchorVector.y === -1) {
-                anchorOffsetY = height;
-            } else {
-                anchorOffsetY = paddingSides.top + baseHeight / 2;
-            }
-
-            const nodeLeft = node.position.xScaled - anchorOffsetX;
-            const nodeTop = node.position.yScaled - anchorOffsetY;
+            // Calculate node bounds using shared conversion method
+            const topLeft = this._anchorToTopLeft(node);
+            const nodeLeft = topLeft.x;
+            const nodeTop = topLeft.y;
             const nodeRight = nodeLeft + width;
             const nodeBottom = nodeTop + height;
 
@@ -288,46 +263,10 @@ ${svgDefs}
         const width = node.dimensions.widthScaled;
         const height = node.dimensions.heightScaled;
 
-        // Calculate top-left corner (node position is at anchor point)
-        // Note: anchorVector uses math Y-axis (north=+1), but SVG uses screen Y (down=+1)
-        // So we need to flip the Y component: use -anchorVector.y for SVG
-        // With asymmetric padding, must account for padding distribution
-        const anchorVector = node.anchorVector || { x: 0, y: 0 };
-        const paddingSides = node.dimensions.paddingSides || { left: 0, top: 0, right: 0, bottom: 0 };
-
-        // Get base dimensions without padding for anchor offset calculation
-        const basePaddingW = paddingSides.left + paddingSides.right;
-        const basePaddingH = paddingSides.top + paddingSides.bottom;
-        const baseWidth = width - basePaddingW;
-        const baseHeight = height - basePaddingH;
-
-        // Calculate offset from anchor to top-left based on anchor position and asymmetric padding
-        let anchorOffsetX, anchorOffsetY;
-
-        if (anchorVector.x === -1) {
-            // West: anchor at left edge
-            anchorOffsetX = 0;
-        } else if (anchorVector.x === 1) {
-            // East: anchor at right edge
-            anchorOffsetX = width;
-        } else {
-            // Center: anchor at horizontal center of base content + left padding
-            anchorOffsetX = paddingSides.left + baseWidth / 2;
-        }
-
-        if (anchorVector.y === 1) {
-            // North: anchor at top edge (flip Y: math +1 = screen top)
-            anchorOffsetY = 0;
-        } else if (anchorVector.y === -1) {
-            // South: anchor at bottom edge (flip Y: math -1 = screen bottom)
-            anchorOffsetY = height;
-        } else {
-            // Middle: anchor at vertical center of base content + top padding
-            anchorOffsetY = paddingSides.top + baseHeight / 2;
-        }
-
-        const left = x - anchorOffsetX;
-        const top = y - anchorOffsetY;
+        // Calculate top-left corner using shared conversion method
+        const topLeft = this._anchorToTopLeft(node);
+        const left = topLeft.x;
+        const top = topLeft.y;
 
         // Initialize SVG attributes object - this will hold all the styling
         const node_svg = {};

@@ -133,11 +133,11 @@ class DrawioRenderer extends VectorRenderer {
         const height = node.dimensions.heightScaled;
         const anchorVector = node.anchorVector || { x: 0, y: 0 };
 
-        // Calculate top-left position (draw.io uses top-left anchor)
-        // boxesandarrows uses center anchor by default
+        // Calculate top-left position using shared conversion method
         // Add canvas margins to position nodes away from edges
-        const x = node.position.xScaled - (anchorVector.x + 1) * width / 2 + this.CANVAS_MARGIN_X;
-        const y = node.position.yScaled - (-anchorVector.y + 1) * height / 2 + this.CANVAS_MARGIN_Y;
+        const topLeft = this._anchorToTopLeft(node);
+        const x = topLeft.x + this.CANVAS_MARGIN_X;
+        const y = topLeft.y + this.CANVAS_MARGIN_Y;
 
         // Handle hide_label: if true, use empty string for label
         let nodeLabel = node.label || node.name;
