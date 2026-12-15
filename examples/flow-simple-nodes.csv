@@ -1,0 +1,7 @@
+name,x,y,width,height,padding,shape,stroke,stroke-width,fill,label,textcolor,anchor
+start,0,2,1,1,0.1,rectangle,#009900,2,#e6ffe6,Start,#000000,nw
+process_1,2,2,1,1,0.1,rectangle,#0066cc,2,#e6f2ff,Process 1,#000000,nw
+process_2,4,2,1,1,0.1,rectangle,#0066cc,2,#e6f2ff,Process 2,#000000,nw
+decision,6,2,1,1,0.1,rectangle,#ff9900,2,#fff5e6,Decision,#000000,nw
+end_yes,8,1,1,1,0.1,rectangle,#cc0000,2,#ffe6e6,End Yes,#000000,nw
+end_no,8,3,1,1,0.1,rectangle,#cc0000,2,#ffe6e6,End No,#000000,nw

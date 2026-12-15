@@ -272,14 +272,22 @@ class VectorLayoutEngine extends LayoutEngine {
                 const posRef = waypoint.position_of.toLowerCase();
 
                 // Handle special references to edge start/end
+                // Offsets are in grid units, need to be scaled to pixels
+                const gridPaddingH = parseFloat(this.scaleConfig?.grid?.padding?.horizontal) || 0;
+                const gridPaddingV = parseFloat(this.scaleConfig?.grid?.padding?.vertical) || 0;
+                const scaleX = parseFloat(this.scaleConfig.position.x) || 1;
+                const scaleY = parseFloat(this.scaleConfig.position.y) || 1;
+                const xOffsetScaled = (waypoint.x_offset || 0) * scaleX + Math.floor(waypoint.x_offset || 0) * gridPaddingH * scaleX;
+                const yOffsetScaled = (waypoint.y_offset || 0) * scaleY + Math.floor(waypoint.y_offset || 0) * gridPaddingV * scaleY;
+
                 if (posRef === 'start' || posRef === 'from') {
-                    // Relative to edge start point
-                    x = edge.start.x + (waypoint.x_offset || 0);
-                    y = edge.start.y + (waypoint.y_offset || 0);
+                    // Relative to edge start point (which is in pixels)
+                    x = edge.start.x + xOffsetScaled;
+                    y = edge.start.y + yOffsetScaled;
                 } else if (posRef === 'end' || posRef === 'to') {
-                    // Relative to edge end point
-                    x = edge.end.x + (waypoint.x_offset || 0);
-                    y = edge.end.y + (waypoint.y_offset || 0);
+                    // Relative to edge end point (which is in pixels)
+                    x = edge.end.x + xOffsetScaled;
+                    y = edge.end.y + yOffsetScaled;
                 } else {
                     // Relative to a node anchor (e.g., "vault.west")
                     const parts = waypoint.position_of.split('.');
@@ -289,8 +297,8 @@ class VectorLayoutEngine extends LayoutEngine {
 
                     if (refNode) {
                         const point = this.getConnectionPoint(refNode, anchor, this.scaleConfig);
-                        x = point.x + (waypoint.x_offset || 0);
-                        y = point.y + (waypoint.y_offset || 0);
+                        x = point.x + xOffsetScaled;
+                        y = point.y + yOffsetScaled;
                     } else {
                         console.warn(`Waypoint references unknown node: ${nodeName}`);
                         continue;
@@ -410,14 +418,14 @@ class VectorLayoutEngine extends LayoutEngine {
         // Apply Y-axis direction for coordinate system (SVG vs LaTeX)
         const yDir = scale.yAxisDirection || 1;
 
+        // Return scaled pixel coordinates (not grid coordinates)
+        // This accounts for grid padding and node padding already applied to position
         return {
-            x: node.position.xUnscaled +
-               ((directionVector.x - anchorVector.x) *
-                node.dimensions.widthScaled / (2 * scale.position.x)),
+            x: node.position.xScaled +
+               ((directionVector.x - anchorVector.x) * node.dimensions.widthScaled / 2),
 
-            y: node.position.yUnscaled +
-               ((directionVector.y * yDir - anchorVector.y * yDir) *
-                node.dimensions.heightScaled / (2 * scale.position.y))
+            y: node.position.yScaled +
+               ((directionVector.y * yDir - anchorVector.y * yDir) * node.dimensions.heightScaled / 2)
         };
     }
 }

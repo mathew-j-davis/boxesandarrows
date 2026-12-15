@@ -1,0 +1,8 @@
+name,x,y,width,height,padding,shape,stroke,stroke-width,fill,label,textcolor,anchor
+source_a,0,0,1,1,0.1,rectangle,#009900,2,#e6ffe6,Source A,#000000,nw
+source_b,0,2,1,1,0.1,rectangle,#009900,2,#e6ffe6,Source B,#000000,nw
+ingestion,2,1,1,1,0.1,rectangle,#0066cc,2,#e6f2ff,Ingest,#000000,nw
+transform,4,1,1,1,0.1,rectangle,#ff9900,2,#fff5e6,Transform,#000000,nw
+validate,6,0,1,1,0.1,rectangle,#9933cc,2,#f2e6ff,Validate,#000000,nw
+enrich,6,2,1,1,0.1,rectangle,#9933cc,2,#f2e6ff,Enrich,#000000,nw
+warehouse,8,1,1,1,0.1,rectangle,#cc0000,2,#ffe6e6,Warehouse,#000000,nw

@@ -1,0 +1,8 @@
+from,to,label,start_anchor,end_anchor
+web_west,app_west,,E,W
+app_west,db_west,,S,N
+web_east,app_east,,E,W
+app_east,db_east,,S,N
+db_west,storage,Backup,S,N
+db_east,storage,Backup,S,N
+storage,monitoring,Logs,E,W

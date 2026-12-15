@@ -1,0 +1,8 @@
+from,to,label,start_anchor,end_anchor,waypoints
+source_a,ingestion,,E,W,"[{""position_of"":""start"",""x_offset"":0.5,""y_offset"":0,""isControl"":true}]"
+source_b,ingestion,,E,W,"[{""position_of"":""start"",""x_offset"":0.5,""y_offset"":0,""isControl"":true}]"
+ingestion,transform,Raw,E,W,
+transform,validate,,E,W,"[{""position_of"":""start"",""x_offset"":0.5,""y_offset"":0,""isControl"":true}]"
+transform,enrich,,E,W,"[{""position_of"":""start"",""x_offset"":0.5,""y_offset"":0,""isControl"":true}]"
+validate,warehouse,Clean,E,W,"[{""position_of"":""start"",""x_offset"":0.5,""y_offset"":0,""isControl"":true},{""position_of"":""end"",""x_offset"":-0.5,""y_offset"":0,""isControl"":true}]"
+enrich,warehouse,Enhanced,E,W,"[{""position_of"":""start"",""x_offset"":0.5,""y_offset"":0,""isControl"":true},{""position_of"":""end"",""x_offset"":-0.5,""y_offset"":0,""isControl"":true}]"

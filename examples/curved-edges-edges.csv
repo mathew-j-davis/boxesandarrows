@@ -1,0 +1,5 @@
+from,to,label,start_anchor,end_anchor,waypoints
+A,B,Quad Up,E,W,"[{""position_of"":""start"",""x_offset"":1.5,""y_offset"":0,""isControl"":true},{""position_of"":""end"",""x_offset"":-1,""y_offset"":0.0,""isControl"":true}]"
+A,C,Quad Down,E,W,"[{""position_of"":""start"",""x_offset"":1.5,""y_offset"":0,""isControl"":true},{""position_of"":""end"",""x_offset"":-1,""y_offset"":0.0,""isControl"":true}]"
+B,D,Cubic 1,E,W,"[{""position_of"":""start"",""x_offset"":1,""y_offset"":0.0,""isControl"":true},{""position_of"":""end"",""x_offset"":-1,""y_offset"":0.0,""isControl"":true}]"
+C,D,Cubic 2,E,W,"[{""position_of"":""start"",""x_offset"":1,""y_offset"":-0.0,""isControl"":true},{""position_of"":""end"",""x_offset"":-1,""y_offset"":-0.0,""isControl"":true}]"

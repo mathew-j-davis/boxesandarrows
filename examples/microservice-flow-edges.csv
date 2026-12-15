@@ -1,0 +1,6 @@
+from,to,label,start_anchor,end_anchor
+ui,api,HTTP,E,W
+api,business_logic,,S,N
+business_logic,db_access,,S,N
+db_access,db,Query,E,W
+business_logic,cache,Read,E,W

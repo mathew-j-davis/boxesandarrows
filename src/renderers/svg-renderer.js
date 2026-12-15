@@ -64,6 +64,8 @@ class SvgRenderer extends VectorRenderer {
 
         // Get scale config early (needed for edge bounds calculation)
         const scale = this.layoutEngine.scaleConfig || { position: { x: 1, y: 1 } };
+        const gridPaddingH = parseFloat(scale?.grid?.padding?.horizontal) || 0;
+        const gridPaddingV = parseFloat(scale?.grid?.padding?.vertical) || 0;
 
         // Calculate bounding box manually for SVG (accounting for screen Y-axis)
         // Can't use BoundingBox.fromNodes() because it assumes mathematical Y-axis (LaTeX)
@@ -136,11 +138,11 @@ class SvgRenderer extends VectorRenderer {
         // Include edges in bounding box
         for (const edge of edges) {
             if (edge.start && edge.end) {
-                // Edge start/end are in unscaled coordinates, need to scale them
-                const x1 = edge.start.x * scale.position.x;
-                const y1 = edge.start.y * scale.position.y;
-                const x2 = edge.end.x * scale.position.x;
-                const y2 = edge.end.y * scale.position.y;
+                // Edge start/end are now in scaled pixel coordinates
+                const x1 = edge.start.x;
+                const y1 = edge.start.y;
+                const x2 = edge.end.x;
+                const y2 = edge.end.y;
 
                 left = Math.min(left, x1, x2);
                 right = Math.max(right, x1, x2);
@@ -223,8 +225,6 @@ ${svgDefs}
         }
 
         // Draw gridlines for visualization
-        const gridPaddingH = parseFloat(scale?.grid?.padding?.horizontal) || 0;
-        const gridPaddingV = parseFloat(scale?.grid?.padding?.vertical) || 0;
         if (gridPaddingH > 0 || gridPaddingV > 0) {
             const scaleX = parseFloat(scale.position.x) || 1;
             const scaleY = parseFloat(scale.position.y) || 1;
@@ -533,12 +533,15 @@ ${svgDefs}
 
         // Get scale for proper coordinate scaling
         const scale = this.layoutEngine.scaleConfig || { position: { x: 1, y: 1 } };
+        const gridPaddingH = parseFloat(scale?.grid?.padding?.horizontal) || 0;
+        const gridPaddingV = parseFloat(scale?.grid?.padding?.vertical) || 0;
 
-        // Edge start/end are in unscaled coordinates, need to scale them
-        const x1 = edge.start.x * scale.position.x;
-        const y1 = edge.start.y * scale.position.y; // Keep Y positive
-        const x2 = edge.end.x * scale.position.x;
-        const y2 = edge.end.y * scale.position.y;   // Keep Y positive
+        // Edge start/end are now in scaled pixel coordinates (from getConnectionPoint)
+        // No additional scaling needed
+        const x1 = edge.start.x;
+        const y1 = edge.start.y;
+        const x2 = edge.end.x;
+        const y2 = edge.end.y;
 
         // Initialize SVG attributes object - this will hold all the styling
         const edge_svg = {};
@@ -579,23 +582,25 @@ ${svgDefs}
             let i = 0;
             while (i < edge.waypoints.length) {
                 const wp = edge.waypoints[i];
-                const wpX = wp.x * scale.position.x;
-                const wpY = wp.y * scale.position.y;
+                // Waypoints are now in scaled pixel coordinates (from calculateWaypoints)
+                // No additional scaling needed
+                const wpX = wp.x;
+                const wpY = wp.y;
 
                 if (wp.isControl) {
                     // This is a control point - look for next point
                     if (i + 1 < edge.waypoints.length) {
                         const nextWp = edge.waypoints[i + 1];
-                        const nextX = nextWp.x * scale.position.x;
-                        const nextY = nextWp.y * scale.position.y;
+                        const nextX = nextWp.x;
+                        const nextY = nextWp.y;
 
                         if (nextWp.isControl) {
                             // Two control points: cubic bezier
                             if (i + 2 < edge.waypoints.length) {
                                 // More waypoints after these control points
                                 const destWp = edge.waypoints[i + 2];
-                                const destX = destWp.x * scale.position.x;
-                                const destY = destWp.y * scale.position.y;
+                                const destX = destWp.x;
+                                const destY = destWp.y;
                                 pathData += ` C ${wpX},${wpY} ${nextX},${nextY} ${destX},${destY}`;
                                 i += 3;
                             } else {

@@ -1,0 +1,10 @@
+name,x,y,width,height,padding,shape,stroke,stroke-width,stroke-dasharray,fill,label,textcolor,anchor
+frontend,0,1,2,2,0.3,rectangle,#9933cc,3,"5,5",none,Frontend Service,,nw
+ui,0,1,2,2,0.1,rectangle,#9933cc,2,,#f2e6ff,UI Layer,#000000,nw
+backend,3,0,2,4,0.3,rectangle,#0066cc,3,"5,5",none,Backend Service,,nw
+api,3,0,2,1,0.1,rectangle,#0066cc,2,,#e6f2ff,API,#000000,nw
+business_logic,3,2,2,1,0.1,rectangle,#0066cc,2,,#e6f2ff,Logic,#000000,nw
+db_access,3,3,2,1,0.1,rectangle,#0066cc,2,,#e6f2ff,DB Access,#000000,nw
+database,6,2,1,2,0.2,rectangle,#cc0000,3,"5,5",none,Database,,nw
+db,6,2,1,2,0.1,rectangle,#cc0000,2,,#ffe6e6,PostgreSQL,#000000,nw
+cache,8,1,1,1,0.1,rectangle,#009900,2,,#e6ffe6,Cache,#000000,nw
