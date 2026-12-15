@@ -1,0 +1,26 @@
+{
+  "page": {
+    "scale": {
+      "position": { "x": 80, "y": 80 },
+      "size": { "w": 80, "h": 80 }
+    },
+    "grid": {
+      "padding": {
+        "horizontal": 0.5,
+        "vertical": 0.5
+      }
+    },
+    "text": {
+      "scale": {
+        "position": { "x": 10, "y": 5 },
+        "size": { "w": 10, "h": 5 }
+      },
+      "grid": {
+        "padding": {
+          "horizontal": "0c",
+          "vertical": "0c"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+name,x,y,width,height,padding_left,padding_top,padding_right,padding_bottom,text_padding_left,text_padding_top,text_padding_right,text_padding_bottom,shape,stroke,stroke-width,fill,label,textcolor,anchor
+top_heavy,0,0,3,2,0,0,0,0,1c,0,1c,3c,rectangle,#0066cc,2,none,Top Light Bottom Heavy,,nw
+left_heavy,4,0,3,2,0,0,0,0,3c,1c,0,1c,rectangle,#cc0000,2,none,Left Heavy Right Light,,nw
+symmetric,0,3,3,2,0,0,0,0,2c,2c,2c,2c,rectangle,#009900,2,none,Symmetric All Sides,,nw

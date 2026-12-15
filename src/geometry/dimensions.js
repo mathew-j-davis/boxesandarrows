@@ -27,8 +27,26 @@ class Dimensions {
             scaleConfig = defaultScale;
         }
 
-        // Apply node padding (expands dimensions symmetrically)
-        const paddingValue = padding || 0;
+        // Parse padding - can be a number (uniform) or object with {left, top, right, bottom}
+        let paddingSides;
+        if (typeof padding === 'object' && padding !== null) {
+            // Per-side padding object
+            paddingSides = {
+                left: padding.left || 0,
+                top: padding.top || 0,
+                right: padding.right || 0,
+                bottom: padding.bottom || 0
+            };
+        } else {
+            // Uniform padding value
+            const paddingValue = padding || 0;
+            paddingSides = {
+                left: paddingValue,
+                top: paddingValue,
+                right: paddingValue,
+                bottom: paddingValue
+            };
+        }
 
         // Parse size scale and grid padding (grid padding is in grid units, needs to be scaled)
         const wSizeScale = parseFloat(scaleConfig.size.w);
@@ -46,8 +64,8 @@ class Dimensions {
         });
 
         if (w) {
-            // Add node padding to base width
-            dimensions.widthUnscaled = w + (2 * paddingValue);
+            // Add node padding to base width (left + right)
+            dimensions.widthUnscaled = w + paddingSides.left + paddingSides.right;
 
             // Grid padding zones exist at gridlines
             // Count gridlines that the BASE node (without padding) crosses
@@ -72,7 +90,7 @@ class Dimensions {
             // Calculate scaled dimension: base + grid padding zones + node padding
             const baseScaled = w * wSizeScale;
             const gridPaddingAdded = gapsH * gridPaddingH_scaled;
-            const nodePaddingScaled = (2 * paddingValue) * wSizeScale;
+            const nodePaddingScaled = (paddingSides.left + paddingSides.right) * wSizeScale;
             dimensions.widthScaled = baseScaled + gridPaddingAdded + nodePaddingScaled;
         }
         else {
@@ -113,8 +131,8 @@ class Dimensions {
         }
 
         if (h) {
-            // Add node padding to base height
-            dimensions.heightUnscaled = h + (2 * paddingValue);
+            // Add node padding to base height (top + bottom)
+            dimensions.heightUnscaled = h + paddingSides.top + paddingSides.bottom;
 
             // Grid padding zones exist at gridlines
             // Count gridlines that the BASE node (without padding) crosses
@@ -139,7 +157,7 @@ class Dimensions {
             // Calculate scaled dimension: base + grid padding zones + node padding
             const baseScaled = h * hSizeScale;
             const gridPaddingAdded = gapsV * gridPaddingV_scaled;
-            const nodePaddingScaled = (2 * paddingValue) * hSizeScale;
+            const nodePaddingScaled = (paddingSides.top + paddingSides.bottom) * hSizeScale;
             dimensions.heightScaled = baseScaled + gridPaddingAdded + nodePaddingScaled;
         }
         else {
@@ -178,6 +196,9 @@ class Dimensions {
                 dimensions.heightScaled = defaultHeight * hSizeScale;
             }
         }
+
+        // Store padding sides for position adjustment in layout engines
+        dimensions.paddingSides = paddingSides;
 
         return dimensions;
     }

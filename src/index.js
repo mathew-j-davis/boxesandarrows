@@ -146,9 +146,12 @@ async function main() {
         const pdfExists = fs.existsSync(`${outputPath}.pdf`);
         const svgExists = fs.existsSync(`${outputPath}.svg`);
         const drawioExists = fs.existsSync(`${outputPath}.drawio`);
+        const txtExists = fs.existsSync(`${outputPath}.txt`);
 
         // Report based on what was requested
-        if (renderer === 'drawio' && drawioExists) {
+        if (renderer === 'text' && txtExists) {
+            console.log(`✅ Text diagram created: ${outputPath}.txt`);
+        } else if (renderer === 'drawio' && drawioExists) {
             console.log(`✅ Draw.io diagram created: ${outputPath}.drawio`);
             console.log(`   Open in draw.io to view and edit`);
         } else if (renderer === 'svg' && svgExists) {

@@ -2,6 +2,7 @@ const LayoutEngine = require('./layout-engine');
 const { Position } = require('../geometry/position');
 const Dimensions = require('../geometry/dimensions');
 const { Direction } = require('../geometry/direction');
+const { parsePadding } = require('../geometry/padding');
 
 /**
  * Vector layout engine for continuous coordinate systems
@@ -147,8 +148,11 @@ class VectorLayoutEngine extends LayoutEngine {
             // so dimension calculation knows how to interpret position
             node.anchorVector = this.calculateAnchorVector(node);
 
+            // Parse padding with per-side support
+            const paddingSides = parsePadding(node, 'padding');
+
             // Calculate vector dimensions (respects input, text will scale)
-            // Padding expands dimensions symmetrically around center
+            // Padding expands dimensions based on individual sides
             // Pass x,y and anchor for grid gap calculation based on actual span
             node.dimensions = Dimensions.calculateDimensionsAndScale(
                 nodes,
@@ -158,28 +162,45 @@ class VectorLayoutEngine extends LayoutEngine {
                 node.w_to, node.h_to,
                 node.w_offset, node.h_offset,
                 this.scaleConfig,
-                node.padding,  // Add padding support
+                paddingSides,  // Pass per-side padding object
                 x, y,  // Add position for grid gap calculation
                 node.anchorVector  // Add anchor to interpret position correctly
             );
 
-            // Adjust position for padding based on anchor
+            // Adjust position for padding based on anchor and individual sides
             // When anchor is not center, padding should offset the position
             // so the content stays at the specified position and padding expands outward
-            if (node.padding && node.padding !== 0 && node.anchorVector) {
-                const padding = node.padding || 0;
+            const hasPadding = paddingSides.left !== 0 || paddingSides.top !== 0 ||
+                               paddingSides.right !== 0 || paddingSides.bottom !== 0;
+
+            if (hasPadding && node.anchorVector) {
                 const scaleX = parseFloat(this.scaleConfig.position.x);
                 const scaleY = parseFloat(this.scaleConfig.position.y);
-                // Node padding just scales normally, no grid padding involved
-                const paddingScaledX = padding * scaleX;
-                const paddingScaledY = padding * scaleY;
 
-                // Adjust position based on anchor
-                // The border should be offset from the content position by padding amount
-                // in the direction indicated by the anchor
-                // For nw (anchorVector = {x: -1, y: 1}): border is west (-x) and north (+y in math, -y in screen)
-                // For se (anchorVector = {x: 1, y: -1}): border is east (+x) and south (-y in math, +y in screen)
-                // For center (anchorVector = {x: 0, y: 0}): no shift (symmetric expansion)
+                // Determine which padding side to use based on anchor
+                // For X: west (-1) uses left, east (+1) uses right, center (0) uses average
+                let paddingX;
+                if (node.anchorVector.x < 0) {
+                    paddingX = paddingSides.left;  // West anchor
+                } else if (node.anchorVector.x > 0) {
+                    paddingX = paddingSides.right;  // East anchor
+                } else {
+                    paddingX = (paddingSides.left + paddingSides.right) / 2;  // Center anchor
+                }
+
+                // For Y: north (+1) uses top, south (-1) uses bottom, center (0) uses average
+                let paddingY;
+                if (node.anchorVector.y > 0) {
+                    paddingY = paddingSides.top;  // North anchor (math coords)
+                } else if (node.anchorVector.y < 0) {
+                    paddingY = paddingSides.bottom;  // South anchor (math coords)
+                } else {
+                    paddingY = (paddingSides.top + paddingSides.bottom) / 2;  // Center anchor
+                }
+
+                // Scale and apply position adjustment
+                const paddingScaledX = paddingX * scaleX;
+                const paddingScaledY = paddingY * scaleY;
 
                 // X adjustment: west (-1) → shift left (-padding), east (+1) → shift right (+padding)
                 node.position.xScaled += node.anchorVector.x * paddingScaledX;

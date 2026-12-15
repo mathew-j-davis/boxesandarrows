@@ -1,0 +1,4 @@
+name,x,y,width,height,padding_left,padding_top,padding_right,padding_bottom,text_padding,shape,stroke,stroke-width,fill,label,textcolor,anchor
+outer,0,0,3,2,0.5,0.2,0.5,0.2,,rectangle,#6600cc,4,none,Outer: Wide L/R Narrow T/B,,nw
+inner_left,0,0,1,1,0.1,0.1,0.1,0.1,0.5c,rectangle,#0066cc,2,#e6e6ff,Left,#000000,nw
+inner_right,2,0,1,1,0.1,0.1,0.1,0.1,0.5c,rectangle,#cc0000,2,#ffe6e6,Right,#000000,nw

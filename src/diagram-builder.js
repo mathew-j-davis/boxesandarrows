@@ -48,11 +48,8 @@ class DiagramBuilder {
         switch (type.toLowerCase()) {
 
             case 'text':
-                // For future implementation
-                // const TextRenderer = require('./renderers/text');
-                // return new TextRenderer(options);
-                console.warn('Text renderer not yet implemented');
-                throw new Error('Text renderer not yet implemented');
+                const TextRenderer = require('./renderers/text-renderer');
+                return new TextRenderer(options);
 
             case 'latex':
                 return new LatexRenderer(options);

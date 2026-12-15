@@ -1,0 +1,11 @@
+name,x,y,width,height,padding_left,padding_top,padding_right,padding_bottom,text_padding_left,text_padding_top,text_padding_right,text_padding_bottom,shape,stroke,stroke-width,fill,label,textcolor,anchor
+container,0,0,4,3,0.4,0.2,0.4,0.2,,,,,rectangle,#6600cc,4,none,Container (more L/R less T/B),,nw
+region_a,0,0,2,1.5,0.1,0.3,0.1,0.1,,,,,rectangle,#0066cc,3,none,Region A (more top),,nw
+region_b,2,0,2,1.5,0.1,0.1,0.1,0.3,,,,,rectangle,#cc6600,3,none,Region B (more bottom),,nw
+item_a1,0,0,1,0.5,,,,,1c,0,0,0,rectangle,#009900,2,#e6ffe6,Item A1,#000000,nw
+item_a2,1,0,1,0.5,,,,,0,0,1c,0,rectangle,#009900,2,#e6ffe6,Item A2,#000000,nw
+item_b1,2,0,1,0.5,,,,,0,1c,0,0,rectangle,#cc0000,2,#ffe6e6,Item B1,#000000,nw
+item_b2,3,0,1,0.5,,,,,0,0,0,1c,rectangle,#cc0000,2,#ffe6e6,Item B2,#000000,nw
+storage,0,1.5,4,1.5,0.2,0.4,0.2,0.4,,,,,rectangle,#ff6600,3,none,Storage (more T/B),,nw
+bucket_1,0,1.5,2,1,,,,,1c,1c,0,0,rectangle,#ff6600,2,#fff5e6,Bucket 1,#000000,nw
+bucket_2,2,1.5,2,1,,,,,0,0,1c,1c,rectangle,#996600,2,#f5f0e6,Bucket 2,#000000,nw

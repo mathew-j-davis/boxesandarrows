@@ -1,0 +1,6 @@
+name,x,y,width,height,padding,shape,fill,label,anchor
+container,0,0,4,3,0 1:2,rectangle,white,Container,nw
+box1,0,0,1,1,0,rectangle,white,A,nw
+box2,1,0,1,1,0,rectangle,white,B,nw
+box3,2,0,1,1,0,rectangle,white,C,nw
+box4,3,0,1,1,0,rectangle,white,D,nw

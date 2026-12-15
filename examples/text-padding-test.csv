@@ -1,0 +1,5 @@
+name,x,y,width,height,padding,shape,fill,label,anchor
+box1,0,0,3,2,0 1:5,rectangle,white,Box,nw
+box2,0,3,3,2,0 1:2,rectangle,white,Box,nw
+box3,4,0,3,2,2c,rectangle,white,Box,nw
+box4,4,3,3,2,0,rectangle,white,Box,nw

@@ -1,0 +1,4 @@
+name,x,y,width,height,padding,text_padding,shape,stroke,stroke-width,fill,label,textcolor,anchor
+base_only,0,0,2,1,0.2,0,rectangle,#cccccc,2,none,Base 0.2,,nw
+text_only,3,0,2,1,0,0.2,rectangle,#0066cc,2,none,Text 0.2,,nw
+both,6,0,2,1,0.2,0.2,rectangle,#cc0000,2,none,Both 0.2+0.2,,nw

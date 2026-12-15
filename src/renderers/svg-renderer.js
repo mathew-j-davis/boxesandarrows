@@ -78,10 +78,35 @@ class SvgRenderer extends VectorRenderer {
             const width = node.dimensions.widthScaled;
             const height = node.dimensions.heightScaled;
             const anchorVector = node.anchorVector || { x: 0, y: 0 };
+            const paddingSides = node.dimensions.paddingSides || { left: 0, top: 0, right: 0, bottom: 0 };
 
             // Calculate node bounds using SVG coordinate system (flipped Y)
-            const nodeLeft = node.position.xScaled - (anchorVector.x + 1) * width / 2;
-            const nodeTop = node.position.yScaled - (-anchorVector.y + 1) * height / 2;
+            // With asymmetric padding, must account for padding distribution
+            const basePaddingW = paddingSides.left + paddingSides.right;
+            const basePaddingH = paddingSides.top + paddingSides.bottom;
+            const baseWidth = width - basePaddingW;
+            const baseHeight = height - basePaddingH;
+
+            let anchorOffsetX, anchorOffsetY;
+
+            if (anchorVector.x === -1) {
+                anchorOffsetX = 0;
+            } else if (anchorVector.x === 1) {
+                anchorOffsetX = width;
+            } else {
+                anchorOffsetX = paddingSides.left + baseWidth / 2;
+            }
+
+            if (anchorVector.y === 1) {
+                anchorOffsetY = 0;
+            } else if (anchorVector.y === -1) {
+                anchorOffsetY = height;
+            } else {
+                anchorOffsetY = paddingSides.top + baseHeight / 2;
+            }
+
+            const nodeLeft = node.position.xScaled - anchorOffsetX;
+            const nodeTop = node.position.yScaled - anchorOffsetY;
             const nodeRight = nodeLeft + width;
             const nodeBottom = nodeTop + height;
 
@@ -224,40 +249,6 @@ ${svgDefs}
 `;
         }
 
-        // Draw gridlines for visualization
-        if (gridPaddingH > 0 || gridPaddingV > 0) {
-            const scaleX = parseFloat(scale.position.x) || 1;
-            const scaleY = parseFloat(scale.position.y) || 1;
-            const unitSpacingX = scaleX * (1 + gridPaddingH);
-            const unitSpacingY = scaleY * (1 + gridPaddingV);
-
-            // Calculate grid range from bounding box
-            const gridMinX = Math.floor(bbox.left / unitSpacingX);
-            const gridMaxX = Math.ceil(bbox.right / unitSpacingX);
-            const gridMinY = Math.floor(bbox.bottom / unitSpacingY);
-            const gridMaxY = Math.ceil(bbox.top / unitSpacingY);
-
-            svg += `    <!-- Grid lines -->
-    <g id="gridlines" stroke="#cccccc" stroke-width="0.5" stroke-dasharray="2,2">
-`;
-
-            // Vertical gridlines
-            for (let i = gridMinX; i <= gridMaxX; i++) {
-                const x = i * unitSpacingX;
-                svg += `      <line x1="${x}" y1="${bbox.bottom - 20}" x2="${x}" y2="${bbox.top + 20}" />
-`;
-            }
-
-            // Horizontal gridlines
-            for (let i = gridMinY; i <= gridMaxY; i++) {
-                const y = i * unitSpacingY;
-                svg += `      <line x1="${bbox.left - 20}" y1="${y}" x2="${bbox.right + 20}" y2="${y}" />
-`;
-            }
-
-            svg += `    </g>
-`;
-        }
 
         // Draw nodes first (so edges appear on top)
         nodesArray.forEach(node => {
@@ -300,9 +291,43 @@ ${svgDefs}
         // Calculate top-left corner (node position is at anchor point)
         // Note: anchorVector uses math Y-axis (north=+1), but SVG uses screen Y (down=+1)
         // So we need to flip the Y component: use -anchorVector.y for SVG
+        // With asymmetric padding, must account for padding distribution
         const anchorVector = node.anchorVector || { x: 0, y: 0 };
-        const left = x - (anchorVector.x + 1) * width / 2;
-        const top = y - (-anchorVector.y + 1) * height / 2;  // Flip Y for screen coordinates
+        const paddingSides = node.dimensions.paddingSides || { left: 0, top: 0, right: 0, bottom: 0 };
+
+        // Get base dimensions without padding for anchor offset calculation
+        const basePaddingW = paddingSides.left + paddingSides.right;
+        const basePaddingH = paddingSides.top + paddingSides.bottom;
+        const baseWidth = width - basePaddingW;
+        const baseHeight = height - basePaddingH;
+
+        // Calculate offset from anchor to top-left based on anchor position and asymmetric padding
+        let anchorOffsetX, anchorOffsetY;
+
+        if (anchorVector.x === -1) {
+            // West: anchor at left edge
+            anchorOffsetX = 0;
+        } else if (anchorVector.x === 1) {
+            // East: anchor at right edge
+            anchorOffsetX = width;
+        } else {
+            // Center: anchor at horizontal center of base content + left padding
+            anchorOffsetX = paddingSides.left + baseWidth / 2;
+        }
+
+        if (anchorVector.y === 1) {
+            // North: anchor at top edge (flip Y: math +1 = screen top)
+            anchorOffsetY = 0;
+        } else if (anchorVector.y === -1) {
+            // South: anchor at bottom edge (flip Y: math -1 = screen bottom)
+            anchorOffsetY = height;
+        } else {
+            // Middle: anchor at vertical center of base content + top padding
+            anchorOffsetY = paddingSides.top + baseHeight / 2;
+        }
+
+        const left = x - anchorOffsetX;
+        const top = y - anchorOffsetY;
 
         // Initialize SVG attributes object - this will hold all the styling
         const node_svg = {};

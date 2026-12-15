@@ -20,19 +20,20 @@ class NodeRenderer {
 
     /**
      * Get effective dimensions accounting for node padding
-     * Padding expands the node symmetrically around its center
+     * Padding is already included in width/height from layout engine
+     * This method is for backward compatibility - it just returns the dimensions as-is
      * @private
-     * @param {object} node - Node with { row, col, width, height, padding }
+     * @param {object} node - Node with { row, col, width, height }
      * @returns {{row: number, col: number, width: number, height: number}}
      */
     _getEffectiveDimensions(node) {
-        const padding = node.padding || 0;
-
+        // For text rendering, padding is already baked into width/height
+        // from the TextLayoutEngine, so we don't need to add it again
         return {
-            row: node.row - padding,
-            col: node.col - padding,
-            width: node.width + (2 * padding),
-            height: node.height + (2 * padding)
+            row: node.row,
+            col: node.col,
+            width: node.width,
+            height: node.height
         };
     }
 
@@ -85,7 +86,7 @@ class NodeRenderer {
     }
 
     /**
-     * Clear node interior (removes all flags from interior if hasFill)
+     * Clear node interior (removes all flags and text from interior if hasFill)
      * Also removes inward-pointing flags at boundaries from BOTH light and heavy
      * This prevents any edges (light or heavy) from visually "entering" the filled node
      * Accounts for node.padding - clears entire padded area
@@ -99,10 +100,11 @@ class NodeRenderer {
 
         const { row, col, width, height } = this._getEffectiveDimensions(node);
 
-        // Step 1: Remove ALL flags from interior cells
+        // Step 1: Remove ALL flags AND text from interior cells
         for (let r = row + 1; r < row + height - 1; r++) {
             for (let c = col + 1; c < col + width - 1; c++) {
                 this.canvas.removeFlags(r, c, BoxFlags.ALL);
+                this.canvas.clearText(r, c);  // Also clear any text overlays
             }
         }
 
@@ -138,27 +140,48 @@ class NodeRenderer {
      * @param {object} node - Node with label properties and optional padding
      */
     renderLabels(node) {
-        const effective = this._getEffectiveDimensions(node);
-        const { row, col, width, height } = node;  // Content dimensions (without padding)
+        const { row, col, width, height } = node;  // Total dimensions (includes padding from layout engine)
 
-        // Label above node (outside padded border, uses padded width)
+        // Get padding in characters (set by layout engine)
+        // Use per-side values for asymmetric padding
+        const paddingLeft = node.paddingChars?.left || 0;
+        const paddingTop = node.paddingChars?.top || 0;
+        const paddingRight = node.paddingChars?.right || 0;
+        const paddingBottom = node.paddingChars?.bottom || 0;
+
+        // Label above node (outside box, uses total width)
         if (node.label_above) {
-            const labelRow = effective.row - 1;
-            const labelCol = this._getLabelCol(effective.col, effective.width, node.label_above, node.label_above_align, false);
+            const labelRow = row - 1;
+            const labelCol = this._getLabelCol(col, width, node.label_above, node.label_above_align, false);
             this._placeText(labelRow, labelCol, node.label_above);
         }
 
-        // Label inside node (inside content area, centered in original dimensions)
+        // Label inside node (inside content area, accounting for border AND padding)
         if (node.label && node.shape !== 'none') {
-            const labelRow = row + Math.floor(height / 2);
-            const labelCol = this._getLabelCol(col, width, node.label, node.label_align, true);
-            this._placeText(labelRow, labelCol, node.label);
+            const borderSize = 1;
+
+            // Content area starts after border and padding (use actual top/left values)
+            const contentRow = row + borderSize + paddingTop;
+            const contentCol = col + borderSize + paddingLeft;
+            const contentWidth = width - 2 * borderSize - paddingLeft - paddingRight;
+            const contentHeight = height - 2 * borderSize - paddingTop - paddingBottom;
+
+            // Only render label if there's enough space
+            if (contentWidth > 0 && contentHeight > 0) {
+                // Clip label to fit in content area
+                const label = node.label.length > contentWidth ? node.label.substring(0, contentWidth) : node.label;
+
+                // Center label in content area
+                const labelRow = contentRow + Math.floor(contentHeight / 2);
+                const labelCol = this._getLabelColInContent(contentCol, contentWidth, label, node.label_align);
+                this._placeText(labelRow, labelCol, label);
+            }
         }
 
-        // Label below node (outside padded border, uses padded width)
+        // Label below node (outside box, uses total width)
         if (node.label_below) {
-            const labelRow = effective.row + effective.height;
-            const labelCol = this._getLabelCol(effective.col, effective.width, node.label_below, node.label_below_align, false);
+            const labelRow = row + height;
+            const labelCol = this._getLabelCol(col, width, node.label_below, node.label_below_align, false);
             this._placeText(labelRow, labelCol, node.label_below);
         }
 
@@ -194,6 +217,29 @@ class NodeRenderer {
             case 'center':
             default:
                 return startCol + Math.floor((availableWidth - textLen) / 2);
+        }
+    }
+
+    /**
+     * Calculate column for label in content area (already offset by border+padding)
+     * @private
+     * @param {number} contentCol - Content area column (already offset)
+     * @param {number} contentWidth - Content area width (already reduced)
+     * @param {string} text - Text to place
+     * @param {string} align - 'left', 'center', 'right'
+     * @returns {number} - Column to start text
+     */
+    _getLabelColInContent(contentCol, contentWidth, text, align = 'center') {
+        const textLen = text.length;
+
+        switch (align) {
+            case 'left':
+                return contentCol;
+            case 'right':
+                return contentCol + contentWidth - textLen;
+            case 'center':
+            default:
+                return contentCol + Math.floor((contentWidth - textLen) / 2);
         }
     }
 

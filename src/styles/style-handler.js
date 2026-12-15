@@ -227,12 +227,93 @@ class StyleHandler {
 
     /**
      * Get the margin configuration
-     * @returns {Object} Margin configuration 
+     * @returns {Object} Margin configuration
      */
     getPageMargin() {
         // Use the new method internally
         const page = this.getPage();
-        return page.margin; 
+        return page.margin;
+    }
+
+    /**
+     * Get text rendering configuration (character-based scale and grid padding)
+     * @returns {Object} Text configuration with defaults
+     */
+    getTextConfig() {
+        const page = this.getPage();
+        const { parseSpacing } = require('../geometry/spacing-notation');
+
+        // Default text configuration
+        const defaults = {
+            scale: {
+                position: { x: 10, y: 5 },  // chars per grid unit (x), lines per grid unit (y)
+                size: { w: 10, h: 5 }       // chars per grid unit (width), lines per grid unit (height)
+            },
+            grid: {
+                padding: {
+                    horizontal: 2,  // characters
+                    vertical: 1     // lines
+                }
+            },
+            nodePadding: {
+                minimum: null       // No minimum by default
+            }
+        };
+
+        // If no text config in JSON, return defaults
+        if (!page.text) {
+            return defaults;
+        }
+
+        const textConfig = {
+            scale: {
+                position: {
+                    x: page.text.scale?.position?.x || defaults.scale.position.x,
+                    y: page.text.scale?.position?.y || defaults.scale.position.y
+                },
+                size: {
+                    w: page.text.scale?.size?.w || defaults.scale.size.w,
+                    h: page.text.scale?.size?.h || defaults.scale.size.h
+                }
+            },
+            grid: {
+                padding: {
+                    horizontal: 0,
+                    vertical: 0
+                }
+            },
+            nodePadding: {
+                minimum: null
+            }
+        };
+
+        // Parse grid padding (can be in spacing notation)
+        if (page.text.grid?.padding?.horizontal !== undefined) {
+            const hPadding = parseSpacing(page.text.grid.padding.horizontal);
+            // Grid padding is always in explicit characters (doesn't scale)
+            textConfig.grid.padding.horizontal = Math.round(hPadding.value);
+        } else {
+            textConfig.grid.padding.horizontal = defaults.grid.padding.horizontal;
+        }
+
+        if (page.text.grid?.padding?.vertical !== undefined) {
+            const vPadding = parseSpacing(page.text.grid.padding.vertical);
+            // Grid padding is always in explicit characters (doesn't scale)
+            textConfig.grid.padding.vertical = Math.round(vPadding.value);
+        } else {
+            textConfig.grid.padding.vertical = defaults.grid.padding.vertical;
+        }
+
+        // Parse node padding minimum (can be in spacing notation)
+        if (page.text.nodePadding?.minimum !== undefined && page.text.nodePadding.minimum !== null) {
+            const minPadding = parseSpacing(page.text.nodePadding.minimum);
+            // Store as spacing value so layout engine can apply it
+            textConfig.nodePadding.minimum = minPadding;
+        } else {
+            textConfig.nodePadding.minimum = defaults.nodePadding.minimum;
+        }
+
+        return textConfig;
     }
 
     //!important

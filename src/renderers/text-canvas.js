@@ -224,6 +224,19 @@ class TextCanvas {
     }
 
     /**
+     * Clear text overlay at cell (set to null)
+     * @param {number} row - Row position
+     * @param {number} col - Column position
+     */
+    clearText(row, col) {
+        const key = `${row},${col}`;
+        const cell = this.grid.get(key);
+        if (cell) {
+            cell.setText(null);
+        }
+    }
+
+    /**
      * Get cell at position (without creating)
      * @param {number} row - Row position
      * @param {number} col - Column position
