@@ -143,7 +143,13 @@ class VectorLayoutEngine extends LayoutEngine {
                 this.scaleConfig
             );
 
+            // Calculate anchor as vector (-1 to 1 range) BEFORE dimensions
+            // so dimension calculation knows how to interpret position
+            node.anchorVector = this.calculateAnchorVector(node);
+
             // Calculate vector dimensions (respects input, text will scale)
+            // Padding expands dimensions symmetrically around center
+            // Pass x,y and anchor for grid gap calculation based on actual span
             node.dimensions = Dimensions.calculateDimensionsAndScale(
                 nodes,
                 node.width, node.height,
@@ -151,11 +157,37 @@ class VectorLayoutEngine extends LayoutEngine {
                 node.w_from, node.h_from,
                 node.w_to, node.h_to,
                 node.w_offset, node.h_offset,
-                this.scaleConfig
+                this.scaleConfig,
+                node.padding,  // Add padding support
+                x, y,  // Add position for grid gap calculation
+                node.anchorVector  // Add anchor to interpret position correctly
             );
 
-            // Calculate anchor as vector (-1 to 1 range)
-            node.anchorVector = this.calculateAnchorVector(node);
+            // Adjust position for padding based on anchor
+            // When anchor is not center, padding should offset the position
+            // so the content stays at the specified position and padding expands outward
+            if (node.padding && node.padding !== 0 && node.anchorVector) {
+                const padding = node.padding || 0;
+                const scaleX = parseFloat(this.scaleConfig.position.x);
+                const scaleY = parseFloat(this.scaleConfig.position.y);
+                // Node padding just scales normally, no grid padding involved
+                const paddingScaledX = padding * scaleX;
+                const paddingScaledY = padding * scaleY;
+
+                // Adjust position based on anchor
+                // The border should be offset from the content position by padding amount
+                // in the direction indicated by the anchor
+                // For nw (anchorVector = {x: -1, y: 1}): border is west (-x) and north (+y in math, -y in screen)
+                // For se (anchorVector = {x: 1, y: -1}): border is east (+x) and south (-y in math, +y in screen)
+                // For center (anchorVector = {x: 0, y: 0}): no shift (symmetric expansion)
+
+                // X adjustment: west (-1) → shift left (-padding), east (+1) → shift right (+padding)
+                node.position.xScaled += node.anchorVector.x * paddingScaledX;
+
+                // Y adjustment: north (+1) → shift up (-padding in screen), south (-1) → shift down (+padding in screen)
+                // Since anchorVector.y is in math coordinates and position is in screen coordinates, flip the sign
+                node.position.yScaled -= node.anchorVector.y * paddingScaledY;
+            }
 
             // Mark coordinate system type for debugging
             node._coordinateSystem = 'vector';

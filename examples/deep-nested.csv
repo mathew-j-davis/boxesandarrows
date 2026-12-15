@@ -1,0 +1,17 @@
+name,x,y,width,height,padding,shape,stroke,stroke-width,stroke-dasharray,fill,label,textcolor,anchor
+enterprise,0,0,4,4,0.6,rectangle,#330066,1,"10,5",none,Enterprise,,nw
+division,0,0,4,4,0.5,rectangle,#6600cc,1,"8,4",none,Division,,nw
+department,0,0,4,4,0.4,rectangle,#9933cc,1,"6,3",none,Department,,nw
+team,0,0,4,4,0.3,rectangle,#cc66ff,1,"5,5",none,Team,,nw
+project_a,0,0,2,4,0.2,rectangle,#0066cc,1,,none,Project A,,nw
+sprint_1,0,0,2,1.5,0.1,rectangle,#0099ff,1,,none,Sprint 1,,nw
+task_1,0,0,1,1.5,0,rectangle,#00ccff,1,,#e6f9ff,Task 1,#000000,nw
+task_2,1,0,1,1.5,0,rectangle,#00ccff,1,,#e6f9ff,Task 2,#000000,nw
+sprint_2,0,2.5,2,1.5,0.1,rectangle,#0099ff,1,,none,Sprint 2,,nw
+task_3,0,2.5,1,1.5,0,rectangle,#00ccff,1,,#e6f9ff,Task 3,#000000,nw
+task_4,1,2.5,1,1.5,0,rectangle,#00ccff,1,,#e6f9ff,Task 4,#000000,nw
+project_b,2,0,2,4,0.2,rectangle,#cc0000,1,,none,Project B,,nw
+workstream_1,2,0,2,1.5,0.1,rectangle,#ff3333,1,,none,Workstream 1,,nw
+epic_1,2,0,2,1.5,0,rectangle,#ff6666,1,,#ffe6e6,Epic 1,#000000,nw
+workstream_2,2,2.5,2,1.5,0.1,rectangle,#ff3333,1,,none,Workstream 2,,nw
+epic_2,2,2.5,2,1.5,0,rectangle,#ff6666,1,,#ffe6e6,Epic 2,#000000,nw

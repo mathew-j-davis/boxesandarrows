@@ -1,7 +1,0 @@
-<mxlibrary>[
-  {
-    "xml": "&lt;mxGraphModel&gt;&lt;root&gt;&lt;mxCell id=\"0\"/&gt;&lt;mxCell id=\"1\" parent=\"0\"/&gt;&lt;mxCell id=\"2\" parent=\"1\" style=\"shape=mxgraph.basic.polygon;polyCoords=[[0.4,0],[0.6,0],[0.6,0.4],[1,0.4],[1,0.6],[0.6,0.6],[0.6,1],[0.4,1],[0.4,0.6],[0,0.6],[0,0.4],[0.4,0.4]];polyline=0;whiteSpace=wrap;html=1;\" value=\"\" vertex=\"1\"&gt;&lt;mxGeometry height=\"100\" width=\"100\" as=\"geometry\"/&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;",
-    "w": 100,
-    "h": 100
-  }
-]</mxlibrary>

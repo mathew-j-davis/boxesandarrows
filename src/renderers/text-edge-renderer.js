@@ -15,13 +15,25 @@ const GridCoordinate = require('../coordinates/grid-coordinate');
 class EdgeRenderer {
     /**
      * @param {TextCanvas} canvas - Canvas to render onto
-     * @param {object} config - Configuration {unitWidth, unitHeight, padding}
+     * @param {object} config - Configuration {unitWidth, unitHeight, grid: {padding: {horizontal, vertical}}}
      */
     constructor(canvas, config = {}) {
         this.canvas = canvas;
         this.unitWidth = config.unitWidth || 8;
         this.unitHeight = config.unitHeight || 12;
-        this.padding = config.padding || 0;
+
+        // Support new nested config.grid.padding structure
+        if (config.grid && config.grid.padding) {
+            this.paddingH = config.grid.padding.horizontal || 0;
+            this.paddingV = config.grid.padding.vertical || 0;
+        } else if (config.padding !== undefined) {
+            // Backward compatibility: old flat padding
+            this.paddingH = config.padding;
+            this.paddingV = config.padding;
+        } else {
+            this.paddingH = 0;
+            this.paddingV = 0;
+        }
     }
 
     /**
@@ -64,10 +76,11 @@ class EdgeRenderer {
      */
     renderSegment(rowStart, colStart, rowEnd, colEnd, style, isFirstSegment = true, isLastSegment = true) {
         // Convert grid coordinates to absolute positions
-        const row1 = Math.round(rowStart.toAbsolute(this.unitHeight, this.padding));
-        const col1 = Math.round(colStart.toAbsolute(this.unitWidth, this.padding));
-        const row2 = Math.round(rowEnd.toAbsolute(this.unitHeight, this.padding));
-        const col2 = Math.round(colEnd.toAbsolute(this.unitWidth, this.padding));
+        // Use paddingV for rows (vertical spacing), paddingH for columns (horizontal spacing)
+        const row1 = Math.round(rowStart.toAbsolute(this.unitHeight, this.paddingV));
+        const col1 = Math.round(colStart.toAbsolute(this.unitWidth, this.paddingH));
+        const row2 = Math.round(rowEnd.toAbsolute(this.unitHeight, this.paddingV));
+        const col2 = Math.round(colEnd.toAbsolute(this.unitWidth, this.paddingH));
 
         // Determine segment direction
         if (row1 === row2) {

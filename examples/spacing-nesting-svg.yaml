@@ -1,0 +1,43 @@
+---
+# System boundary (outermost)
+type: node
+name: system
+x: 5
+y: 5
+width: 4
+height: 2
+padding: 0.6
+shape: rectangle
+stroke: "#000000"
+stroke-width: 3
+fill: "none"
+---
+# API Layer (middle)
+type: node
+name: api
+x: 5
+y: 5
+width: 4
+height: 2
+padding: 0.3
+shape: rectangle
+stroke: "#0066cc"
+stroke-width: 2
+fill: "#e6f2ff"
+label: API Layer
+textcolor: "#0066cc"
+---
+# Service (innermost)
+type: node
+name: service
+x: 5
+y: 5
+width: 4
+height: 2
+padding: 0
+shape: rectangle
+stroke: "#006600"
+stroke-width: 2
+fill: "#ccffcc"
+label: UserService
+textcolor: "#006600"

@@ -1,0 +1,6 @@
+from,to,color,stroke-dasharray
+frontend,gateway,#666666,
+gateway,order_service,#666666,
+user_service,database,#666666,
+order_service,database,#666666,
+order_service,cache,#666666,"5,3"

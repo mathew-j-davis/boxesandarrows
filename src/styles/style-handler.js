@@ -209,13 +209,20 @@ class StyleHandler {
 
     
     /**
-     * Get the scale configuration
-     * @returns {Object} Scale configuration
+     * Get the scale configuration (includes grid padding)
+     * @returns {Object} Scale configuration with grid padding
      */
     getPageScale() {
         // Use the new method internally
         const page = this.getPage();
-        return page.scale; 
+        const scaleConfig = page.scale || {};
+
+        // Include grid padding in scale config if present
+        if (page.grid && page.grid.padding) {
+            scaleConfig.grid = page.grid;
+        }
+
+        return scaleConfig;
     }
 
     /**

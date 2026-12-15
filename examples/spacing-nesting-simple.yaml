@@ -1,0 +1,46 @@
+---
+# Simple 3-layer nesting demonstration
+# Same position, different padding = matryoshka effect
+type: page
+scale:
+  position:
+    x: 50
+    y: 50
+  size:
+    w: 50
+    h: 50
+---
+# System boundary (outermost)
+type: node
+name: system
+x: 5
+y: 5
+width: 4
+height: 2
+padding: 0.6
+shape: rectangle
+tikz_object_attributes: draw=black, line width=2pt
+---
+# API Layer (middle)
+type: node
+name: api
+x: 5
+y: 5
+width: 4
+height: 2
+padding: 0.3
+shape: rectangle
+tikz_object_attributes: draw=blue, line width=1pt
+label: API Layer
+---
+# Service (innermost)
+type: node
+name: service
+x: 5
+y: 5
+width: 4
+height: 2
+padding: 0
+shape: rectangle
+tikz_object_attributes: draw=green, line width=1pt, fill=green!10
+label: UserService

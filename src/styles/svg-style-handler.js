@@ -106,6 +106,11 @@ class SvgStyleHandler extends StyleHandler {
             }
         }
 
+        // Include grid padding in scale config if present
+        if (pageProps && pageProps.grid && pageProps.grid.padding) {
+            scale.grid = pageProps.grid;
+        }
+
         return scale;
     }
 

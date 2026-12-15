@@ -8,7 +8,7 @@ class Dimensions {
         this.heightScaled = heightScaled;
     }
 //calculateDimensionsAndScale
-    static calculateDimensionsAndScale(nodes, w, h, w_of, h_of, w_from, h_from, w_to, h_to, w_offset, h_offset, scaleConfig) {
+    static calculateDimensionsAndScale(nodes, w, h, w_of, h_of, w_from, h_from, w_to, h_to, w_offset, h_offset, scaleConfig, padding, x, y, anchorVector) {
         const defaultHeight = 1;
         const defaultWidth = 1;
 
@@ -27,6 +27,17 @@ class Dimensions {
             scaleConfig = defaultScale;
         }
 
+        // Apply node padding (expands dimensions symmetrically)
+        const paddingValue = padding || 0;
+
+        // Parse size scale and grid padding (grid padding is in grid units, needs to be scaled)
+        const wSizeScale = parseFloat(scaleConfig.size.w);
+        const hSizeScale = parseFloat(scaleConfig.size.h);
+        const gridPaddingH = parseFloat(scaleConfig?.grid?.padding?.horizontal) || 0;
+        const gridPaddingV = parseFloat(scaleConfig?.grid?.padding?.vertical) || 0;
+        const gridPaddingH_scaled = gridPaddingH * wSizeScale;
+        const gridPaddingV_scaled = gridPaddingV * hSizeScale;
+
         let dimensions = new Dimensions({
             widthUnscaled: undefined,
             heightUnscaled: undefined,
@@ -35,8 +46,34 @@ class Dimensions {
         });
 
         if (w) {
-            dimensions.widthUnscaled = w;
-            dimensions.widthScaled = w * scaleConfig.size.w;
+            // Add node padding to base width
+            dimensions.widthUnscaled = w + (2 * paddingValue);
+
+            // Grid padding zones exist at gridlines
+            // Count gridlines that the BASE node (without padding) crosses
+            let gapsH = 0;
+            if (x !== undefined && x !== null && gridPaddingH > 0) {
+                let leftEdge, rightEdge;
+                if (anchorVector && anchorVector.x === 0) {
+                    // Center anchor: x is the center of BASE node
+                    leftEdge = x - w / 2;
+                    rightEdge = x + w / 2;
+                } else {
+                    // NW or other anchor: x is left edge of BASE node
+                    leftEdge = x;
+                    rightEdge = x + w;
+                }
+                // Count interior gridlines crossed
+                const firstGridline = Math.floor(leftEdge) + 1;
+                const lastGridline = Math.ceil(rightEdge) - 1;
+                gapsH = Math.max(0, lastGridline - firstGridline + 1);
+            }
+
+            // Calculate scaled dimension: base + grid padding zones + node padding
+            const baseScaled = w * wSizeScale;
+            const gridPaddingAdded = gapsH * gridPaddingH_scaled;
+            const nodePaddingScaled = (2 * paddingValue) * wSizeScale;
+            dimensions.widthScaled = baseScaled + gridPaddingAdded + nodePaddingScaled;
         }
         else {
             // Try to calculate width from w_of attribute
@@ -45,25 +82,25 @@ class Dimensions {
                 // Reference node's dimensions should already be calculated due to topological sorting
                 if (referenceNode.dimensions && referenceNode.dimensions.widthUnscaled !== undefined) {
                     dimensions.widthUnscaled = referenceNode.dimensions.widthUnscaled + (w_offset || 0);
-                    dimensions.widthScaled = dimensions.widthUnscaled * scaleConfig.size.w;
+                    dimensions.widthScaled = dimensions.widthUnscaled * wSizeScale;
                 } else {
                     console.warn(`Node "${w_of}" referenced by w_of does not have dimensions yet`);
                     dimensions.widthUnscaled = defaultWidth;
-                    dimensions.widthScaled = defaultWidth * scaleConfig.size.w;
+                    dimensions.widthScaled = defaultWidth * wSizeScale;
                 }
             }
             // If no width yet and both w_from and w_to are specified
             else if (w_from && w_to) {
                 const fromPosition = Position.calculatePositionFromReference(nodes, w_from, undefined, undefined, 0, 0, scaleConfig);
                 const toPosition = Position.calculatePositionFromReference(nodes, w_to, undefined, undefined, 0, 0, scaleConfig);
-                
+
                 // Only proceed if we got valid coordinate positions
                 if (fromPosition.success && fromPosition.positionType === PositionType.COORDINATES &&
                     toPosition.success && toPosition.positionType === PositionType.COORDINATES) {
                     // Calculate absolute difference in X coordinates (using scaled values)
                     dimensions.widthScaled = Math.abs(toPosition.xScaled - fromPosition.xScaled);
                     // Convert back to unscaled value
-                    dimensions.widthUnscaled = dimensions.widthScaled / scaleConfig.size.w;
+                    dimensions.widthUnscaled = dimensions.widthScaled / wSizeScale;
                     // Add the offset (which is already in unscaled units)
                     dimensions.widthUnscaled += (w_offset || 0);
                 }
@@ -71,13 +108,39 @@ class Dimensions {
 
             if (!dimensions.widthUnscaled) {
                 dimensions.widthUnscaled = defaultWidth;
-                dimensions.widthScaled = dimensions.widthUnscaled * scaleConfig.size.w;
+                dimensions.widthScaled = defaultWidth * wSizeScale;
             }
         }
 
         if (h) {
-            dimensions.heightUnscaled = h;
-            dimensions.heightScaled = h * scaleConfig.size.h;
+            // Add node padding to base height
+            dimensions.heightUnscaled = h + (2 * paddingValue);
+
+            // Grid padding zones exist at gridlines
+            // Count gridlines that the BASE node (without padding) crosses
+            let gapsV = 0;
+            if (y !== undefined && y !== null && gridPaddingV > 0) {
+                let topEdge, bottomEdge;
+                if (anchorVector && anchorVector.y === 0) {
+                    // Center anchor: y is the center of BASE node
+                    topEdge = y - h / 2;
+                    bottomEdge = y + h / 2;
+                } else {
+                    // NW or other anchor: y is top edge of BASE node
+                    topEdge = y;
+                    bottomEdge = y + h;
+                }
+                // Count interior gridlines crossed
+                const firstGridline = Math.floor(topEdge) + 1;
+                const lastGridline = Math.ceil(bottomEdge) - 1;
+                gapsV = Math.max(0, lastGridline - firstGridline + 1);
+            }
+
+            // Calculate scaled dimension: base + grid padding zones + node padding
+            const baseScaled = h * hSizeScale;
+            const gridPaddingAdded = gapsV * gridPaddingV_scaled;
+            const nodePaddingScaled = (2 * paddingValue) * hSizeScale;
+            dimensions.heightScaled = baseScaled + gridPaddingAdded + nodePaddingScaled;
         }
         else {
             // Try to calculate height from h_of attribute
@@ -86,25 +149,25 @@ class Dimensions {
                 // Reference node's dimensions should already be calculated due to topological sorting
                 if (referenceNode.dimensions && referenceNode.dimensions.heightUnscaled !== undefined) {
                     dimensions.heightUnscaled = referenceNode.dimensions.heightUnscaled + (h_offset || 0);
-                    dimensions.heightScaled = dimensions.heightUnscaled * scaleConfig.size.h;
+                    dimensions.heightScaled = dimensions.heightUnscaled * hSizeScale;
                 } else {
                     console.warn(`Node "${h_of}" referenced by h_of does not have dimensions yet`);
                     dimensions.heightUnscaled = defaultHeight;
-                    dimensions.heightScaled = defaultHeight * scaleConfig.size.h;
+                    dimensions.heightScaled = defaultHeight * hSizeScale;
                 }
             }
             // If no height yet and both h_from and h_to are specified
             else if (h_from && h_to) {
                 const fromPosition = Position.calculatePositionFromReference(nodes, h_from, undefined, undefined, 0, 0, scaleConfig);
                 const toPosition = Position.calculatePositionFromReference(nodes, h_to, undefined, undefined, 0, 0, scaleConfig);
-                
+
                 // Only proceed if we got valid coordinate positions
                 if (fromPosition.success && fromPosition.positionType === PositionType.COORDINATES &&
                     toPosition.success && toPosition.positionType === PositionType.COORDINATES) {
                     // Calculate absolute difference in Y coordinates (using scaled values)
                     dimensions.heightScaled = Math.abs(toPosition.yScaled - fromPosition.yScaled);
                     // Convert back to unscaled value
-                    dimensions.heightUnscaled = dimensions.heightScaled / scaleConfig.size.h;
+                    dimensions.heightUnscaled = dimensions.heightScaled / hSizeScale;
                     // Add the offset (which is already in unscaled units)
                     dimensions.heightUnscaled += (h_offset || 0);
                 }
@@ -112,7 +175,7 @@ class Dimensions {
 
             if (!dimensions.heightUnscaled) {
                 dimensions.heightUnscaled = defaultHeight;
-                dimensions.heightScaled = dimensions.heightUnscaled * scaleConfig.size.h;
+                dimensions.heightScaled = defaultHeight * hSizeScale;
             }
         }
 

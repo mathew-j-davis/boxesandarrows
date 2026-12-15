@@ -207,11 +207,11 @@ describe('EdgeRenderer', () => {
             expect(output).toContain('─');
         });
 
-        it('should render edge with padding in grid coordinates', () => {
+        it('should render edge with padding in grid coordinates (old format)', () => {
             const rendererWithPadding = new EdgeRenderer(canvas, {
                 unitWidth: 8,
                 unitHeight: 12,
-                padding: 1
+                padding: 1  // Old format: single number
             });
 
             const edge = {
@@ -226,6 +226,34 @@ describe('EdgeRenderer', () => {
             const output = canvas.render();
 
             // Should render horizontal line (sparse output, so just check presence)
+            expect(output).toContain('─');
+            expect(output.length).toBeGreaterThan(0);
+        });
+
+        it('should render edge with grid.padding in new format', () => {
+            const rendererWithGridPadding = new EdgeRenderer(canvas, {
+                unitWidth: 8,
+                unitHeight: 12,
+                grid: {
+                    padding: {
+                        horizontal: 2,
+                        vertical: 1
+                    }
+                }
+            });
+
+            const edge = {
+                waypoints: [
+                    [GridCoordinate.parse('1 0:12'), GridCoordinate.parse('1 0:8')],
+                    [GridCoordinate.parse('1 0:12'), GridCoordinate.parse('3 0:8')]
+                ]
+            };
+
+            rendererWithGridPadding.renderEdge(edge, 'solid', 'light');
+
+            const output = canvas.render();
+
+            // Should render with different horizontal/vertical spacing
             expect(output).toContain('─');
             expect(output.length).toBeGreaterThan(0);
         });

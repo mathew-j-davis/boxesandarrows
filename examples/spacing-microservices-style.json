@@ -1,0 +1,17 @@
+{
+  "page": {
+    "background": "white",
+    "scale": {
+      "position": { "x": 80, "y": 80 },
+      "size": { "w": 80, "h": 80 }
+    },
+    "grid": {
+      "padding": {
+        "horizontal": 0.5,
+        "vertical": 0.5
+      }
+    },
+    "margin": { "left": 1, "right": 1, "top": 1, "bottom": 1 }
+  },
+  "svg_styles": "text { font-size: 10px; }"
+}

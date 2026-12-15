@@ -1,0 +1,6 @@
+name,x,y,width,height,padding,shape,stroke,stroke-width,stroke-dasharray,fill,hide_label,textcolor,anchor
+A,0,1,2,1,0.2,rectangle,#0066cc,3,"5,5",none,true,,nw
+B,0,1,1,1,0.1,rectangle,#cc0000,3,,none,true,,nw
+BB,0,1,1,1,0,rectangle,#cc0000,2,,#ffe6e6,true,,nw
+C,1,1,1,1,0.1,rectangle,#009900,3,,none,true,,nw
+CC,1,1,1,1,0,rectangle,#009900,2,,#e6ffe6,true,,nw

@@ -222,6 +222,43 @@ ${svgDefs}
 `;
         }
 
+        // Draw gridlines for visualization
+        const gridPaddingH = parseFloat(scale?.grid?.padding?.horizontal) || 0;
+        const gridPaddingV = parseFloat(scale?.grid?.padding?.vertical) || 0;
+        if (gridPaddingH > 0 || gridPaddingV > 0) {
+            const scaleX = parseFloat(scale.position.x) || 1;
+            const scaleY = parseFloat(scale.position.y) || 1;
+            const unitSpacingX = scaleX * (1 + gridPaddingH);
+            const unitSpacingY = scaleY * (1 + gridPaddingV);
+
+            // Calculate grid range from bounding box
+            const gridMinX = Math.floor(bbox.left / unitSpacingX);
+            const gridMaxX = Math.ceil(bbox.right / unitSpacingX);
+            const gridMinY = Math.floor(bbox.bottom / unitSpacingY);
+            const gridMaxY = Math.ceil(bbox.top / unitSpacingY);
+
+            svg += `    <!-- Grid lines -->
+    <g id="gridlines" stroke="#cccccc" stroke-width="0.5" stroke-dasharray="2,2">
+`;
+
+            // Vertical gridlines
+            for (let i = gridMinX; i <= gridMaxX; i++) {
+                const x = i * unitSpacingX;
+                svg += `      <line x1="${x}" y1="${bbox.bottom - 20}" x2="${x}" y2="${bbox.top + 20}" />
+`;
+            }
+
+            // Horizontal gridlines
+            for (let i = gridMinY; i <= gridMaxY; i++) {
+                const y = i * unitSpacingY;
+                svg += `      <line x1="${bbox.left - 20}" y1="${y}" x2="${bbox.right + 20}" y2="${y}" />
+`;
+            }
+
+            svg += `    </g>
+`;
+        }
+
         // Draw nodes first (so edges appear on top)
         nodesArray.forEach(node => {
             svg += this.drawNode(node);
@@ -294,8 +331,8 @@ ${svgDefs}
         const fill = useCssClass ? 'none' : (node_svg.fill || '#ffffff');
         const stroke = useCssClass ? 'none' : (node_svg.stroke || '#000000');
         const strokeWidth = useCssClass ? 0 : (node_svg['stroke-width'] || 1);
-        const cornerRx = node_svg.rx || 8;
-        const cornerRy = node_svg.ry || 8;
+        const cornerRx = node_svg.rx || 0;
+        const cornerRy = node_svg.ry || 0;
 
         let shapeSvg = '';
 

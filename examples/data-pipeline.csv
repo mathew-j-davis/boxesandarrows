@@ -1,0 +1,19 @@
+name,x,y,width,height,padding,shape,stroke,stroke-width,stroke-dasharray,fill,label,textcolor,anchor
+pipeline,0,0,8,3,0.4,rectangle,#330066,4,"10,5",none,Data Pipeline,,nw
+ingestion,0,0,2,3,0.3,rectangle,#0066cc,3,"5,5",none,Ingestion,,nw
+source_api,0,0,1,1,0.2,rectangle,#0099ff,2,,none,API Source,,nw
+api_1,0,0,1,1,0.1,rectangle,#0099ff,2,,#e6f2ff,REST API,#000000,nw
+source_stream,1,0,1,1,0.2,rectangle,#0099ff,2,,none,Stream Source,,nw
+kafka,1,0,1,1,0.1,rectangle,#0099ff,2,,#e6f2ff,Kafka,#000000,nw
+raw_storage,0,1,2,1,0.2,rectangle,#009900,2,,none,Raw Storage,,nw
+s3_raw,0,1,2,1,0.1,rectangle,#009900,2,,#e6ffe6,S3 Raw,#000000,nw
+processing,3,0,2,3,0.3,rectangle,#cc6600,3,"5,5",none,Processing,,nw
+validation,3,0,2,1,0.1,rectangle,#ff9900,2,,#fff5e6,Validation,#000000,nw
+transformation,3,1,2,1,0.1,rectangle,#ff9900,2,,#fff5e6,Transform,#000000,nw
+enrichment,3,2,2,1,0.1,rectangle,#ff9900,2,,#fff5e6,Enrich,#000000,nw
+analytics,6,0,2,3,0.3,rectangle,#9933cc,3,"5,5",none,Analytics,,nw
+warehouse,6,0,2,1,0.2,rectangle,#cc66ff,2,,none,Warehouse,,nw
+redshift,6,0,2,1,0.1,rectangle,#cc66ff,2,,#f5e6ff,Redshift,#000000,nw
+ml_models,6,2,2,1,0.2,rectangle,#cc66ff,2,,none,ML Models,,nw
+training,6,2,1,1,0.1,rectangle,#cc66ff,2,,#f5e6ff,Training,#000000,nw
+inference,7,2,1,1,0.1,rectangle,#cc66ff,2,,#f5e6ff,Inference,#000000,nw

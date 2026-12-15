@@ -226,7 +226,7 @@ class Position {
 
 
         // x_by and y_by are used to scale the x and y coordinates
-        // currently, 
+        // currently,
         // x_by and y_by can only be used if the position can be converted to coordinates
 
         // x_offset and y_offset are used to offset the x and y coordinates
@@ -234,27 +234,33 @@ class Position {
 
         // Initialize position object
         const position = new Position();
-        
-        // Get scale factors
-        const xScale = scaleConfig?.position?.x || 1;
-        const yScale = scaleConfig?.position?.y || 1;
 
-        // Preserve yAxisDirection when normalizing scaleConfig
+        // Get scale factors and grid padding (in grid units, needs to be scaled)
+        const xScale = parseFloat(scaleConfig?.position?.x) || 1;
+        const yScale = parseFloat(scaleConfig?.position?.y) || 1;
+        const gridPaddingH = parseFloat(scaleConfig?.grid?.padding?.horizontal) || 0;
+        const gridPaddingV = parseFloat(scaleConfig?.grid?.padding?.vertical) || 0;
+
+        // Preserve yAxisDirection and grid padding when normalizing scaleConfig
         const yAxisDirection = scaleConfig?.yAxisDirection;
+        const grid = scaleConfig?.grid;
         scaleConfig = {
             position: {
-                x: scaleConfig?.position?.x || 1.0,
-                y: scaleConfig?.position?.y || 1.0
+                x: parseFloat(scaleConfig?.position?.x) || 1.0,
+                y: parseFloat(scaleConfig?.position?.y) || 1.0
             },
             size: {
-                w: scaleConfig?.size?.w || 1.0,
-                h: scaleConfig?.size?.h || 1.0
+                w: parseFloat(scaleConfig?.size?.w) || 1.0,
+                h: parseFloat(scaleConfig?.size?.h) || 1.0
             }
         };
         if (yAxisDirection !== undefined) {
             scaleConfig.yAxisDirection = yAxisDirection;
         }
-        
+        if (grid !== undefined) {
+            scaleConfig.grid = grid;
+        }
+
         let x_safe = parseFloat(x) || 0;
         let y_safe = parseFloat(y) || 0;
 
@@ -263,11 +269,19 @@ class Position {
         x_offset = parseFloat(x_offset) || 0.0;
         y_offset = parseFloat(y_offset) || 0.0;
 
-        let xUnscaled = (x_safe * x_by) + x_offset;
-        let xScaled = xUnscaled * xScale;
+        // Grid padding formula:
+        // Position accounts for how many complete grid cells have been passed
+        // position = coord × scale + floor(coord) × gridPadding × scale
 
+        let xUnscaled = (x_safe * x_by) + x_offset;
         let yUnscaled = (y_safe * y_by) + y_offset;
-        let yScaled = yUnscaled * yScale;
+
+        // Count complete grid cells passed and add grid padding
+        const xGridCellsPassed = Math.floor(xUnscaled);
+        const yGridCellsPassed = Math.floor(yUnscaled);
+
+        let xScaled = xUnscaled * xScale + xGridCellsPassed * gridPaddingH * xScale;
+        let yScaled = yUnscaled * yScale + yGridCellsPassed * gridPaddingV * yScale;
 
         // Case : Direct positioning with x,y coordinates
         // only used if the user has set x and y directly

@@ -1,0 +1,170 @@
+---
+# Microservices architecture with nested containers
+type: page
+scale:
+  position:
+    x: 60
+    y: 60
+  size:
+    w: 60
+    h: 60
+---
+# Frontend container (outer)
+type: node
+name: frontend_container
+x: 1
+y: 1
+width: 2.5
+height: 1.5
+padding: 0.4
+shape: rectangle
+tikz_object_attributes: draw=purple, line width=2pt, dashed
+---
+# Frontend app (inner)
+type: node
+name: frontend
+x: 1
+y: 1
+width: 2.5
+height: 1.5
+padding: 0
+shape: rectangle
+tikz_object_attributes: draw=purple, line width=1pt, fill=purple!10
+label: Web App
+---
+# API Gateway
+type: node
+name: gateway
+x: 5
+y: 1
+width: 2
+height: 1.5
+padding: 0.2
+shape: rectangle
+tikz_object_attributes: draw=orange, line width=1.5pt, fill=orange!10
+label: Gateway
+---
+# Backend Services container (outer)
+type: node
+name: backend_container
+x: 1
+y: 4
+width: 7
+height: 2.5
+padding: 0.5
+shape: rectangle
+tikz_object_attributes: draw=blue, line width=2pt, dashed
+---
+# User Service (nested)
+type: node
+name: user_service_container
+x: 2
+y: 4.5
+width: 1.8
+height: 1.2
+padding: 0.2
+shape: rectangle
+tikz_object_attributes: draw=blue, line width=1pt
+---
+type: node
+name: user_service
+x: 2
+y: 4.5
+width: 1.8
+height: 1.2
+padding: 0
+shape: rectangle
+tikz_object_attributes: draw=blue, line width=1pt, fill=blue!10
+label: User
+---
+# Order Service (nested)
+type: node
+name: order_service_container
+x: 4.5
+y: 4.5
+width: 1.8
+height: 1.2
+padding: 0.2
+shape: rectangle
+tikz_object_attributes: draw=blue, line width=1pt
+---
+type: node
+name: order_service
+x: 4.5
+y: 4.5
+width: 1.8
+height: 1.2
+padding: 0
+shape: rectangle
+tikz_object_attributes: draw=blue, line width=1pt, fill=blue!10
+label: Order
+---
+# Database container (outer)
+type: node
+name: db_container
+x: 1
+y: 8
+width: 2.5
+height: 1.5
+padding: 0.3
+shape: rectangle
+tikz_object_attributes: draw=red, line width=2pt
+---
+type: node
+name: database
+x: 1
+y: 8
+width: 2.5
+height: 1.5
+padding: 0
+shape: rectangle
+tikz_object_attributes: draw=red, line width=1pt, fill=red!10
+label: Postgres
+---
+# Cache container (outer)
+type: node
+name: cache_container
+x: 5
+y: 8
+width: 2.5
+height: 1.5
+padding: 0.3
+shape: rectangle
+tikz_object_attributes: draw=green, line width=2pt
+---
+type: node
+name: cache
+x: 5
+y: 8
+width: 2.5
+height: 1.5
+padding: 0
+shape: rectangle
+tikz_object_attributes: draw=green, line width=1pt, fill=green!10
+label: Redis
+---
+# Edges connecting the systems
+type: edge
+from: frontend
+to: gateway
+tikz_edge_attributes: ->
+---
+type: edge
+from: gateway
+to: order_service
+tikz_edge_attributes: ->
+---
+type: edge
+from: user_service
+to: database
+tikz_edge_attributes: ->
+---
+type: edge
+from: order_service
+to: database
+tikz_edge_attributes: ->
+---
+type: edge
+from: order_service
+to: cache
+tikz_edge_attributes: ->, dashed

@@ -19,11 +19,30 @@ class NodeRenderer {
     }
 
     /**
+     * Get effective dimensions accounting for node padding
+     * Padding expands the node symmetrically around its center
+     * @private
+     * @param {object} node - Node with { row, col, width, height, padding }
+     * @returns {{row: number, col: number, width: number, height: number}}
+     */
+    _getEffectiveDimensions(node) {
+        const padding = node.padding || 0;
+
+        return {
+            row: node.row - padding,
+            col: node.col - padding,
+            width: node.width + (2 * padding),
+            height: node.height + (2 * padding)
+        };
+    }
+
+    /**
      * Render node boundary (adds flags to boundary positions)
-     * @param {object} node - Node with { row, col, width, height, shape, boxStyle }
+     * Accounts for node.padding - border renders at expanded size
+     * @param {object} node - Node with { row, col, width, height, shape, boxStyle, padding }
      */
     renderNodeBoundary(node) {
-        const { row, col, width, height } = node;
+        const { row, col, width, height } = this._getEffectiveDimensions(node);
 
         // Skip if no shape (borderless label)
         if (node.shape === 'none') {
@@ -69,7 +88,8 @@ class NodeRenderer {
      * Clear node interior (removes all flags from interior if hasFill)
      * Also removes inward-pointing flags at boundaries from BOTH light and heavy
      * This prevents any edges (light or heavy) from visually "entering" the filled node
-     * @param {object} node - Node with { row, col, width, height, hasFill }
+     * Accounts for node.padding - clears entire padded area
+     * @param {object} node - Node with { row, col, width, height, hasFill, padding }
      */
     clearNodeInterior(node) {
         // Only clear if node has fill
@@ -77,7 +97,7 @@ class NodeRenderer {
             return;
         }
 
-        const { row, col, width, height } = node;
+        const { row, col, width, height } = this._getEffectiveDimensions(node);
 
         // Step 1: Remove ALL flags from interior cells
         for (let r = row + 1; r < row + height - 1; r++) {
@@ -113,33 +133,36 @@ class NodeRenderer {
 
     /**
      * Render all labels for node (above, inside, below)
-     * @param {object} node - Node with label properties
+     * label_above/below use padded dimensions (outside padded border)
+     * label (inside) uses content dimensions (inside padding, centered in content area)
+     * @param {object} node - Node with label properties and optional padding
      */
     renderLabels(node) {
-        const { row, col, width, height } = node;
+        const effective = this._getEffectiveDimensions(node);
+        const { row, col, width, height } = node;  // Content dimensions (without padding)
 
-        // Label above node (outside, uses full width)
+        // Label above node (outside padded border, uses padded width)
         if (node.label_above) {
-            const labelRow = row - 1;
-            const labelCol = this._getLabelCol(col, width, node.label_above, node.label_above_align, false);
+            const labelRow = effective.row - 1;
+            const labelCol = this._getLabelCol(effective.col, effective.width, node.label_above, node.label_above_align, false);
             this._placeText(labelRow, labelCol, node.label_above);
         }
 
-        // Label inside node (inside boundary, uses interior width)
+        // Label inside node (inside content area, centered in original dimensions)
         if (node.label && node.shape !== 'none') {
             const labelRow = row + Math.floor(height / 2);
             const labelCol = this._getLabelCol(col, width, node.label, node.label_align, true);
             this._placeText(labelRow, labelCol, node.label);
         }
 
-        // Label below node (outside, uses full width)
+        // Label below node (outside padded border, uses padded width)
         if (node.label_below) {
-            const labelRow = row + height;
-            const labelCol = this._getLabelCol(col, width, node.label_below, node.label_below_align, false);
+            const labelRow = effective.row + effective.height;
+            const labelCol = this._getLabelCol(effective.col, effective.width, node.label_below, node.label_below_align, false);
             this._placeText(labelRow, labelCol, node.label_below);
         }
 
-        // If shape is 'none', just render label at position
+        // If shape is 'none', just render label at position (no padding applies)
         if (node.shape === 'none' && node.label) {
             const labelCol = this._getLabelCol(col, width, node.label, node.label_align, false);
             this._placeText(row, labelCol, node.label);

@@ -1,0 +1,17 @@
+name,x,y,width,height,padding,shape,stroke,stroke-width,stroke-dasharray,fill,label,textcolor,anchor
+gateway,2,0,1,1,0.1,rectangle,#ff9900,2,,#fff5e6,API Gateway,#000000,nw
+user_service,0,2,1,2,0.2,rectangle,#0066cc,3,"5,5",none,User Service,,nw
+user_api,0,2,1,1,0.1,rectangle,#0099ff,2,,#e6f2ff,API,#000000,nw
+user_db,0,3,1,1,0.1,rectangle,#cc0000,2,,#ffe6e6,UserDB,#000000,nw
+order_service,2,2,1,2,0.2,rectangle,#0066cc,3,"5,5",none,Order Service,,nw
+order_api,2,2,1,1,0.1,rectangle,#0099ff,2,,#e6f2ff,API,#000000,nw
+order_db,2,3,1,1,0.1,rectangle,#cc0000,2,,#ffe6e6,OrderDB,#000000,nw
+payment_service,4,2,1,2,0.2,rectangle,#0066cc,3,"5,5",none,Payment Service,,nw
+payment_api,4,2,1,1,0.1,rectangle,#0099ff,2,,#e6f2ff,API,#000000,nw
+payment_db,4,3,1,1,0.1,rectangle,#cc0000,2,,#ffe6e6,PaymentDB,#000000,nw
+message_queue,0,5,5,1,0.1,rectangle,#9933cc,2,,#f5e6ff,Message Queue,#000000,nw
+cache_layer,0,7,2,1,0.2,rectangle,#009900,3,"5,5",none,Cache Layer,,nw
+redis,0,7,2,1,0.1,rectangle,#009900,2,,#e6ffe6,Redis,#000000,nw
+monitoring,3,7,2,1,0.2,rectangle,#ff6600,3,"5,5",none,Monitoring,,nw
+prometheus,3,7,1,1,0.1,rectangle,#ff6600,2,,#fff0e6,Prometheus,#000000,nw
+grafana,4,7,1,1,0.1,rectangle,#ff6600,2,,#fff0e6,Grafana,#000000,nw

@@ -1,0 +1,193 @@
+---
+# Frontend container (outer)
+type: node
+name: frontend_container
+x: 1
+y: 1
+width: 2.5
+height: 1.5
+padding: 0.4
+shape: rectangle
+stroke: "#9933cc"
+stroke-width: 3
+stroke-dasharray: "5,5"
+fill: "none"
+---
+# Frontend app (inner)
+type: node
+name: frontend
+x: 1
+y: 1
+width: 2.5
+height: 1.5
+padding: 0
+shape: rectangle
+stroke: "#9933cc"
+stroke-width: 2
+fill: "#f2e6ff"
+label: Web App
+textcolor: "#9933cc"
+---
+# API Gateway
+type: node
+name: gateway
+x: 5.5
+y: 1
+width: 2
+height: 1.5
+padding: 0.2
+shape: rectangle
+stroke: "#ff9900"
+stroke-width: 2
+fill: "#fff5e6"
+label: Gateway
+textcolor: "#ff9900"
+---
+# Backend Services container (outer)
+type: node
+name: backend_container
+x: 1
+y: 4
+width: 7
+height: 2.5
+padding: 0.5
+shape: rectangle
+stroke: "#0066cc"
+stroke-width: 3
+stroke-dasharray: "5,5"
+fill: "none"
+---
+# User Service (nested)
+type: node
+name: user_service_container
+x: 1.8
+y: 4.5
+width: 1.8
+height: 1.2
+padding: 0.2
+shape: rectangle
+stroke: "#0066cc"
+stroke-width: 1.5
+fill: "none"
+---
+type: node
+name: user_service
+x: 1.8
+y: 4.5
+width: 1.8
+height: 1.2
+padding: 0
+shape: rectangle
+stroke: "#0066cc"
+stroke-width: 2
+fill: "#e6f2ff"
+label: User
+textcolor: "#0066cc"
+---
+# Order Service (nested)
+type: node
+name: order_service_container
+x: 4.5
+y: 4.5
+width: 1.8
+height: 1.2
+padding: 0.2
+shape: rectangle
+stroke: "#0066cc"
+stroke-width: 1.5
+fill: "none"
+---
+type: node
+name: order_service
+x: 4.5
+y: 4.5
+width: 1.8
+height: 1.2
+padding: 0
+shape: rectangle
+stroke: "#0066cc"
+stroke-width: 2
+fill: "#e6f2ff"
+label: Order
+textcolor: "#0066cc"
+---
+# Database container (outer)
+type: node
+name: db_container
+x: 1
+y: 8
+width: 2.5
+height: 1.5
+padding: 0.3
+shape: rectangle
+stroke: "#cc0000"
+stroke-width: 3
+fill: "none"
+---
+type: node
+name: database
+x: 1
+y: 8
+width: 2.5
+height: 1.5
+padding: 0
+shape: rectangle
+stroke: "#cc0000"
+stroke-width: 2
+fill: "#ffe6e6"
+label: Postgres
+textcolor: "#cc0000"
+---
+# Cache container (outer)
+type: node
+name: cache_container
+x: 5.5
+y: 8
+width: 2.5
+height: 1.5
+padding: 0.3
+shape: rectangle
+stroke: "#009900"
+stroke-width: 3
+fill: "none"
+---
+type: node
+name: cache
+x: 5.5
+y: 8
+width: 2.5
+height: 1.5
+padding: 0
+shape: rectangle
+stroke: "#009900"
+stroke-width: 2
+fill: "#e6ffe6"
+label: Redis
+textcolor: "#009900"
+---
+# Edges connecting the systems
+type: edge
+from: frontend
+to: gateway
+color: "#666666"
+---
+type: edge
+from: gateway
+to: order_service
+color: "#666666"
+---
+type: edge
+from: user_service
+to: database
+color: "#666666"
+---
+type: edge
+from: order_service
+to: database
+color: "#666666"
+---
+type: edge
+from: order_service
+to: cache
+color: "#666666"
+stroke-dasharray: "5,3"

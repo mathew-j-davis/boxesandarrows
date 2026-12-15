@@ -1,0 +1,13 @@
+name,x,y,width,height,padding,shape,stroke,stroke-width,stroke-dasharray,fill,label,textcolor
+frontend_container,1,1,2.5,1.5,0.4,rectangle,#9933cc,3,"5,5",none,,
+frontend,1,1,2.5,1.5,0,rectangle,#9933cc,2,,#f2e6ff,Web App,#9933cc
+gateway,5.5,1,2,1.5,0.2,rectangle,#ff9900,2,,#fff5e6,Gateway,#ff9900
+backend_container,1,4,8,2.5,0.5,rectangle,#0066cc,3,"5,5",none,,
+user_service_container,1.8,10.5,1.8,1.2,0.2,rectangle,#0066cc,1.5,,none,,
+user_service,1.8,10.5,1.8,1.2,0,rectangle,#0066cc,2,,#e6f2ff,User,#0066cc
+order_service_container,4.5,10.5,1.8,1.2,0.2,rectangle,#0066cc,1.5,,none,,
+order_service,4.5,10.5,1.8,1.2,0,rectangle,#0066cc,2,,#e6f2ff,Order,#0066cc
+db_container,1,4,2.5,1.5,0.3,rectangle,#cc0000,3,,none,,
+database,1,4,2.5,1.5,0,rectangle,#cc0000,2,,#ffe6e6,Postgres,#cc0000
+cache_container,5.5,4,2.5,1.5,0.3,rectangle,#009900,3,,none,,
+cache,5.5,4,2.5,1.5,0,rectangle,#009900,2,,#e6ffe6,Redis,#009900
