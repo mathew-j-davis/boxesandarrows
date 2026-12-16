@@ -1,248 +1,215 @@
 # Boxes and Arrows - Diagram Generator
 
-**WARNING - This tool is in alpha and is not ready for production use.**
-**This is a hobby project that began as a two file script for producing graphviz diagrams. I am currently refactoring the code to enable more flexible diagraming and export as different file types. Though basic diagramming using latex is working, there is lots of broken code, broken tests and confusing structure as I experiment with different approaches, both to the code and how to use AI tools to accelerate development, without producing unmaintainable mess. Although this is already a very useful tool for me, it is months away from being ready to share.**
+A data-driven diagram generation tool that creates box-and-arrow diagrams from CSV or YAML files.
 
-
-A data driven diagram generation tool that creates diagrams from text inputs. This tool creates box-and-arrow diagrams with control over positioning, styling, and relationships.
+**Export to:** LaTeX/TikZ • SVG • Draw.io • Text (ASCII/Unicode)
 
 ## Features
 
-- Multiple Input Formats: Accept node and edge definitions from CSV, YAML, or mixed files
-- Positioning: Position nodes using absolute coordinates or relative to other nodes
-- Styling: Customize appearance through style files (JSON/YAML)
-- LaTeX/TikZ Output: Generate vector graphics with LaTeX and TikZ
-- Relative Positioning: Place elements in relation to each other with control over anchors and offsets
-- Edge Customization: Style edges with different path types, waypoints, and arrowheads
-- Text Formatting: Control text appearance with style definitions
+✨ **Multiple Output Formats**
+- **LaTeX/TikZ** - Publication-quality vector graphics
+- **SVG** - Web-ready scalable graphics
+- **Draw.io** - Editable diagrams with custom shapes
+- **Text** - Monospace ASCII/Unicode for terminals
 
-## Installation
+📊 **Rich Diagramming**
+- Absolute and relative positioning
+- Container nesting with padding control
+- Multiple edge routing patterns
+- Curved paths with Bezier curves
+- Custom shapes (Draw.io)
+- Icons and symbols (text mode)
 
-1. Clone the repository:
+🎨 **Flexible Styling**
+- Multiple line styles: solid, dashed, dotted
+- Light and heavy weights
+- Arrow heads and decorators
+- Global style files (JSON/YAML)
+- Per-element styling
 
-```
-   git clone https://github.com/yourusername/boxesandarrows.git
-   cd boxesandarrows
-```
-
-2. Install dependencies:
-```
-   npm install
-```
-
-3. Ensure you have LaTeX installed with the required packages:
-   - TikZ/PGF
-   - xcolor with SVG color names support
-   - standalone document class
-   - adjustbox
-   - sansmathfonts
-
-## Usage
-
-### Basic Example
-
-Generate a simple diagram with nodes and edges:
+## Quick Start
 
 ```bash
-node src/index.js -n nodes.csv -e edges.csv -o output/diagram
+# Install
+npm install
+
+# Generate SVG diagram
+node src/index.js -n examples/nodes.csv -e examples/edges.csv -r svg -o output/diagram.svg
+
+# Generate text diagram
+node src/index.js -n examples/icon-demo-nodes.csv -r text -o output/diagram.txt
+
+# Generate Draw.io file
+node src/index.js -n examples/microservices-grid.csv -r drawio -o output/diagram.drawio
+
+# Generate LaTeX (default)
+node src/index.js -n examples/nodes.csv -e examples/edges.csv -o output/diagram.tex
 ```
 
-### Full Command-line Options
+## Input Formats
 
-```
-node src/index.js [-n <nodes.csv,nodes.yaml>] [-e <edges.csv,edges.yaml>] [-y <mixed.yaml>] [-m <positions.csv>] [-s <style.json>] [-o <output/diagram>] [-g <grid_spacing>] [--verbose]
-
-  -n, --nodes      Comma-separated list of node files (CSV) or equivalent data in YAML
-  -e, --edges      Comma-separated list of edge files (CSV) or equivalent data in YAML
-  -y, --yaml       Mixed YAML file containing both nodes and edges
-  -m, --map        Position map file (CSV)
-  -s, --style      Style file (JSON/YAML)
-  -o, --output     Output file path (default: output/diagram)
-  -g, --grid       Grid spacing (optional)
-  --verbose        Show verbose output
-  -r, --renderer   Output renderer type (latex, text) [default: latex]
-  -h, --help       Show this help message
-```
-
-### Input File Formats
-
-#### Node Definition (CSV)
+**CSV:**
 ```csv
-name,x,y,width,height,style,label,anchor,label_above,label_below,relative_to,relative_to_anchor,relative_offset_x,relative_offset_y,h_of,h_from,h_to,h_offset,w_of,w_from,w_to,w_offset,shape,type,tikz_object_attributes,color,fillcolor,textcolor,hide_label
-node1,0,0,2,1,box,Node 1,center,,,,,,,,,,,,,,,,default,rounded corners=0.2cm,black,white,black,false
-node2,2,1,2,1,circle,Node 2,north west,,,,,,,,,,,,,,,,default,draw=thick,blue,lightblue,black,false
-node3,,,2,1,box,Node 3,south west,node1,,,,,,,,,,,,,,,default,,red,white,black,false
-node4,,,,,,,center,,,node1,north east,1,0,node1,,,,node2,,,,rectangle,default,,green,white,black,false
-node5,,,,,,,center,,,,,,,node1.north,node2.south,0.5,node3,,,,rectangle,default,,purple,white,black,false
+name,x,y,width,height,label
+server,0,0,10,5,Web Server
+database,15,0,10,5,Database
 ```
 
-#### Edge Definition (CSV)
-```csv
-from,to,style,label,path_type,start_anchor,end_anchor,start_label,end_label,start_arrow,end_arrow,attributes,label_justify,isHtml,tikz_object_attributes,color,label_position,start_label_position,end_label_position,label_segment,start_label_segment,end_label_segment,start_adjust_x,start_adjust_y,end_adjust_x,end_adjust_y,waypoints
-node1,node2,arrow,Connection,--,north,south,Start,End,<,>,dashed,center,false,line width=0.04cm,red,0.5,0.2,0.8,,,,-0.2,0.1,0.2,-0.1,
-node1,node3,default,Curved,..,.,.,,,,>,,,false,,blue,,,,,,,,,,,s(1,1) c(2,0) e(-1,1)
-node2,node4,arrow,,|-,east,west,,,,>,thick,,,,,,,,,,,,,,,
-```
-
-#### Mixed YAML File
+**YAML:**
 ```yaml
 ---
 type: node
-name: node1
+name: server
 x: 0
 y: 0
-width: 2
-height: 1
-style: box
-label: Node 1
-anchor: center
-tikz_object_attributes: rounded corners=0.2cm
-color: black
-fillcolor: white
-textcolor: black
----
-type: node
-name: node2
-relative_to: node1
-relative_to_anchor: north east
-anchor: south west
-relative_offset_x: 1
-relative_offset_y: 0
-width: 2
-height: 1
-style: circle
-label: Node 2
-color: blue
-fillcolor: lightblue
+width: 10
+height: 5
+label: Web Server
 ---
 type: edge
-from: node1
-to: node2
-style: arrow
-label: Connection
-path_type: --
-start_anchor: north
-end_anchor: south
-start_arrow: <
-end_arrow: >
-color: red
-waypoints: s(1,1) c(2,0) e(-1,1)
+from: server
+to: database
+label: Query
 ```
 
-#### Style File (JSON)
-```json
-{
-  "page": {
-    "scale": {
-      "position": { "x": 1, "y": 1 },
-      "size": { "w": 1, "h": 1 }
-    },
-    "margin": { "h": 1, "w": 1 }
-  },
-  "style": {
-    "default": {
-      "node": {
-        "object": {
-          "tikz": {
-            "shape": "rectangle",
-            "draw": "black",
-            "fill": "white",
-            "rounded corners": "0.005cm",
-            "minimum width": "2cm",
-            "minimum height": "1cm",
-            "line width": "0.02cm"
-          }
-        }
-      },
-      "edge": {
-        "object": {
-          "tikz": {
-            "draw": "black",
-            "line width": "0.02cm"
-          }
-        }
-      }
-    }
-  }
-}
+## Examples
+
+Explore the `examples/` directory:
+
+**Simple:**
+- `nodes.csv` + `edges.csv` - Basic diagram
+- `icon-demo-nodes.csv` - Text mode with icons
+- `all-patterns-*.csv` - Line style showcase
+
+**Complex:**
+- `microservices-grid.csv` - Service architecture
+- `nested-per-side-padding.csv` - Container nesting
+- `data-pipeline.csv` - Data flow
+- `deep-nested.csv` - 7-level hierarchy
+
+**Generate:**
+```bash
+# All patterns showcase (text)
+node src/index.js -n examples/all-patterns-nodes.csv -e examples/all-patterns-edges.csv -r text -o test-output/patterns.txt
+
+# Icon demo
+node src/index.js -n examples/icon-demo-nodes.csv -r text -o test-output/icons.txt
+
+# Microservices (SVG)
+node src/index.js -n examples/microservices-grid.csv -r svg -o test-output/microservices.svg
 ```
 
-## Relative Positioning and Sizing
+## Documentation
 
-Nodes can be positioned and sized relative to other nodes:
+- **[USAGE.md](USAGE.md)** - Comprehensive usage guide with examples
+- **[docs/icon-text-feature.md](docs/icon-text-feature.md)** - Text icon system
+- **[docs/text-safe-characters.md](docs/text-safe-characters.md)** - Verified Unicode characters
+- **[docs/TEXT-RENDERING-ARCHITECTURE.md](docs/TEXT-RENDERING-ARCHITECTURE.md)** - Text renderer design
+- **[examples/PADDING_PATTERNS.md](examples/PADDING_PATTERNS.md)** - Nesting strategies
+- **[custom-shapes/README.md](custom-shapes/README.md)** - Draw.io custom shapes
 
-```yaml
-type: node
-name: square1
-width: 2
-height: 2
-x: 0
-y: 0
-draw: red
+## Text Renderer Features
 
----
-type: node
-name: square2
-width: 2
-height: 2
-relative_to: square1
-relative_to_anchor: north east
-anchor: south west
-relative_offset_x: 1
-relative_offset_y: 0
-draw: green
-
----
-type: node
-name: square3
-# Size based on another node's dimensions
-h_of: square1
-h_offset: 0.5  # Add 0.5 to height
-w_of: square2
-w_offset: -0.2  # Subtract 0.2 from width
-draw: blue
-
----
-type: node
-name: square4
-# Size based on distance between anchor points
-h_from: square1.north
-h_to: square2.south
-h_offset: 0.1  # Add 0.1 to the calculated height
-w_from: square1.west
-w_to: square2.east
-draw: purple
+**Line Styles:**
+```
+Solid:  ─────  ━━━━━
+Dashed: ╌╌╌╌╌  ╍╍╍╍╍
+Dotted: · · ·  :::::
 ```
 
-### Relative Positioning
-When using `relative_to`, a node's position is calculated based on another node. The `relative_to_anchor` specifies which anchor on the reference node to position from, and `anchor` determines which point on the current node to position. Additional `relative_offset_x` and `relative_offset_y` values can fine-tune the placement.
+**Arrows & Symbols:**
+```
+Arrows: ▲ ▼ ◀ ▶
+Dots:   ● ○
+Icons:  ■ ◆ ◇ □ ★ ☆
+```
 
-### Relative Sizing
-Nodes can inherit size from other nodes or calculate size based on distances:
+**Example Output:**
+```
+           Server              Database                Cache
+┌────────────┐      ┌────────────┐      ┌────────────┐
+│ ■          │      │     ◆      │      │         ◇  │
+│            │──────▶            │╌╌╌╌╌▶│            │
+└────────────┘      └────────────┘      └────────────┘
+```
 
-- `h_of` / `w_of`: Use height/width directly from another node
-- `h_from`, `h_to` / `w_from`, `w_to`: Calculate height/width as distance between anchor points
-- `h_offset` / `w_offset`: Add an offset to the calculated dimension
+## Command-Line Options
 
-Priority for determining dimensions:
-1. Explicit height/width values
-2. Reference node dimensions (h_of/w_of)
-3. Anchor point distances (h_from-h_to/w_from-w_to)
-4. Style defaults
+```
+node src/index.js [options]
 
-## Architecture
+  -n, --nodes <files>     Node files (CSV/YAML, comma-separated)
+  -e, --edges <files>     Edge files (CSV/YAML, comma-separated)
+  -y, --yaml <file>       Mixed YAML file (nodes + edges)
+  -r, --renderer <type>   Output format: latex, svg, drawio, text [default: latex]
+  -o, --output <path>     Output file path [default: output/diagram]
+  -s, --style <file>      Style file (JSON/YAML)
+  -g, --grid <spacing>    Grid spacing
+  --verbose               Verbose output
+  -h, --help              Show help
+```
 
-- DiagramBuilder: Main class that orchestrates the diagram creation process
-- ReaderManager: Manages reading and processing of input files
-- LatexRenderer: Generates LaTeX/TikZ output
-- StyleHandler: Processes and applies styling information
-- Geometry Utilities: Handle coordinate calculations and transformations
+## Requirements
 
-## Contributing
+**Node.js:** ≥14.0.0
 
-Contributions are welcome. Please submit a Pull Request.
+**For LaTeX output:**
+- LaTeX with TikZ/PGF
+- xcolor with SVG color names
+- standalone document class
+
+**For other outputs:** No additional requirements
+
+## Testing
+
+```bash
+npm test                 # Run all tests
+npm run test:watch       # Watch mode
+npm run test:coverage    # Coverage report
+npm run test:visual      # Text visual output test
+```
+
+## Project Status
+
+**Active development** - Core features are stable. The tool is in use for production diagrams.
+
+**What works:**
+- ✅ All 4 renderers (LaTeX, SVG, Draw.io, Text)
+- ✅ Absolute and relative positioning
+- ✅ Container nesting with padding
+- ✅ Edge routing and styling
+- ✅ Icons and symbols (text mode)
+- ✅ Custom shapes (Draw.io)
+
+**Known limitations:**
+- Text renderer: Use only verified 1-column Unicode characters
+- Draw.io: Custom shapes require JavaScript definitions
+- LaTeX: Requires LaTeX installation
+
+See [USAGE.md](USAGE.md) for detailed documentation and examples.
+
+## Repository
+
+GitHub: [mathew-j-davis/boxesandarrows](https://github.com/mathew-j-davis/boxesandarrows)
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+MIT License - See LICENSE file for details
 
+## Author
+
+Mat Davis
+
+## Contributing
+
+Contributions welcome! Submit issues or pull requests.
+
+---
+
+**Quick Navigation:**
+- [Usage Guide](USAGE.md) - Complete documentation
+- [Examples](examples/) - Working examples
+- [Tests](tests/README.md) - Testing guide
+- [Custom Shapes](custom-shapes/README.md) - Draw.io shapes
+- [Scripts](scripts/README.md) - Utility scripts
+- [Utilities](utilities/README.md) - File conversion tools
