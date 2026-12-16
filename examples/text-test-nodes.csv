@@ -1,6 +1,0 @@
-name,x,y,width,height,padding,shape,fill,label,anchor
-outer,0,0,3,2,0 2:5,rectangle,white,Outer,nw
-inner,0,0,1,1,2c,rectangle,white,In,nw
-box1,0,1,1,1,0,rectangle,none,A,nw
-box2,1,1,1,1,0,rectangle,none,B,nw
-box3,2,1,1,1,0,rectangle,none,C,nw

@@ -1,3 +1,0 @@
-name,x,y,width,height,padding,text_padding,shape,stroke,stroke-width,fill,label,textcolor,anchor
-ref,0,0,2,1,0,0,rectangle,#cccccc,2,none,No Padding,,nw
-test,0,2,2,1,0,2c,rectangle,#0066cc,2,none,2c Text Padding,,nw

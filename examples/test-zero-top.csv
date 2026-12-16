@@ -1,3 +1,0 @@
-name,x,y,width,height,padding,text_padding_left,text_padding_top,text_padding_right,text_padding_bottom,shape,stroke,stroke-width,fill,label,textcolor,anchor
-zero_top,0,0,3,2,0,0,0,0,2c,rectangle,#0066cc,2,none,Zero Top Padding,,nw
-some_top,4,0,3,2,0,0,2c,0,0,rectangle,#cc0000,2,none,2c Top Padding,,nw

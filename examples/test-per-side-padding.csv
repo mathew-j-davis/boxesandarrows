@@ -1,5 +1,0 @@
-name,x,y,width,height,padding_left,padding_top,padding_right,padding_bottom,text_padding_left,text_padding_top,text_padding_right,text_padding_bottom,shape,stroke,stroke-width,fill,label,textcolor,anchor
-box1,0,0,2,1,0.1,0.4,0.3,0.4,1c,4c,2c,1c,rectangle,#0066cc,2,none,Asymmetric,,nw
-box2,3,0,2,1,0.2,0.2,0.2,0.2,1c,1c,1c,1c,rectangle,#cc0000,2,none,Symmetric,,nw
-one,0,0,2,1,0,0,0,0,0,0,0,0,rectangle,#0066cc,2,none,one,,nw
-two,3,0,2,1,0,0,0,0,0,0,0,0,rectangle,#0066cc,2,none,two,,nw

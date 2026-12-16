@@ -1,9 +1,0 @@
-name,x,y,width,height,padding,shape,fill,label,anchor
-row1_box1,0,0,1,1,0,rectangle,white,A,nw
-row1_box2,1,0,1,1,0,rectangle,white,B,nw
-row1_box3,2,0,1,1,0,rectangle,white,C,nw
-row2_box1,0,2,2,1,0,rectangle,white,Wide Box,nw
-row2_box2,2,2,1,1,0,rectangle,white,D,nw
-padded1,0,4,1,1,0 1:5,rectangle,white,P1,nw
-padded2,1,4,1,1,0 1:5,rectangle,white,P2,nw
-padded3,2,4,1,1,0 1:5,rectangle,white,P3,nw

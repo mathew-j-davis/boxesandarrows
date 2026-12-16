@@ -1,6 +1,0 @@
-from,to,label,start_anchor,end_anchor
-start,process_1,,E,W
-process_1,process_2,,E,W
-process_2,decision,,E,W
-decision,end_yes,Yes,N,S
-decision,end_no,No,S,N

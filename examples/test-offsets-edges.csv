@@ -1,5 +1,0 @@
-from,to,label,start_anchor,end_anchor,waypoints,stroke-width
-A,B,Grid Offset,e,w,"[{""position_of"":""start"",""x_offset"":0.5,""y_offset"":0}]",1
-A,B,Fraction,e,w,"[{""position_of"":""start"",""x_offset"":""1 1:2"",""y_offset"":""0 1:4""}]",1
-A,B,Char Offset,e,w,"[{""position_of"":""start"",""x_offset"":""10c"",""y_offset"":""2c""}]",3
-B,C,End Offset,s,n,"[{""position_of"":""end"",""x_offset"":0,""y_offset"":""-1""},{""position_of"":""end"",""x_offset"":""5c"",""y_offset"":""-1""}]",1

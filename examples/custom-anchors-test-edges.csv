@@ -1,5 +1,0 @@
-from,to,label,start_anchor_custom,end_anchor_custom
-api,db,HTTP Request,E,NW
-db,cache,Write Cache,S,N
-cache,service,Read Data,S,N
-service,api,Response,N,W

@@ -1,7 +1,0 @@
-name,x,y,width,height,shape,style,stroke-width,fill,label,text_padding
-n1,0,0,3,1.5,rectangle,solid,1,none,SOLID,0.5c
-n2,4,0,3,1.5,rectangle,dashed,1,none,DASHED,0.5c
-n3,8,0,3,1.5,rectangle,dotted,1,none,DOTTED,0.5c
-n4,0,2.5,3,1.5,rectangle,thick,3,none,HEAVY SOLID,0.5c
-n5,4,2.5,3,1.5,rectangle,thick-dashed,3,none,HEAVY DASHED,0.5c
-n6,8,2.5,3,1.5,rectangle,thick-dotted,3,none,HEAVY DOTTED,0.5c

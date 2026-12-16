@@ -1,5 +1,0 @@
-name,x,y,width,height,padding,shape,fill,label,anchor
-outer,0,0,3,2,0 2:5,rectangle,white,Outer Container,nw
-inner1,0,0,1,1,1c,rectangle,white,A,nw
-inner2,1,0,1,1,1c,rectangle,white,B,nw
-inner3,2,0,1,1,1c,rectangle,white,C,nw

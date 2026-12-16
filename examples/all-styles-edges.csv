@@ -1,7 +1,0 @@
-from,to,label,start_anchor,end_anchor,path_type,style,stroke-width,start_arrow,end_arrow,waypoints
-n1,n2,Light Solid →,e,w,--,solid,1,dot,arrow,
-n2,n6,Light Dashed ↓,s,n,|-,dashed,1,dot,arrow,
-n6,n4,Heavy Dashed ←,w,e,--,thick-dashed,3,dot,arrow,
-n4,n3,Heavy Solid ↓,w,e,|-,thick,3,dot,arrow,
-n3,n1,Heavy Solid ↑,n,s,|-,thick,3,dot,arrow,
-n5,n1,,w,e,--,solid,1,,arrow,

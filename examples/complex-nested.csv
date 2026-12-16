@@ -1,3 +1,0 @@
-name,x,y,width,height,padding,text_padding,shape,stroke,stroke-width,fill,label,textcolor,anchor
-a1,0,0,1,1,0,1c,rectangle,#6600cc,4,none,A1,,nw
-a0,0,0,1,1,0,0,rectangle,#6600cc,4,none,A0,,nw

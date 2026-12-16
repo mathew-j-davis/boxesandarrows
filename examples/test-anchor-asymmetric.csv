@@ -1,4 +1,0 @@
-name,x,y,width,height,padding,text_padding_left,text_padding_top,text_padding_right,text_padding_bottom,shape,stroke,stroke-width,fill,label,textcolor,anchor
-nw_box,0,0,2,1,0,1c,0,3c,2c,rectangle,#0066cc,2,none,NW Anchor,,nw
-center_box,3,0,2,1,0,1c,0,3c,2c,rectangle,#cc0000,2,none,Center Anchor,,center
-se_box,6,0,2,1,0,1c,0,3c,2c,rectangle,#009900,2,none,SE Anchor,,se

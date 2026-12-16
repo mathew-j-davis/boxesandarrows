@@ -1,5 +1,0 @@
-name,x,y,width,height,padding,padding_left,padding_top,padding_right,padding_bottom,text_padding_left,text_padding_top,text_padding_right,text_padding_bottom,shape,stroke,stroke-width,fill,label,anchor
-uniform,0,0,1,1,0.3,,,,,,,,,rectangle,#0066cc,2,none,Uniform Padding,nw
-per_side,2,0,1,1,,0.1,0.2,0.3,0.4,,,,,rectangle,#cc0000,2,none,Per-Side,nw
-text_only,4,0,1,1,,,,,,1c,,2c,,rectangle,#009900,2,none,Text Padding,nw
-combined,6,0,1,1,0.2,,,,,1c,,1c,,rectangle,#9933cc,2,none,Both,nw
