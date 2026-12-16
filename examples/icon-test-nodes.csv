@@ -1,0 +1,8 @@
+name,x,y,width,height,shape,label,icon_text,icon_text_x_offset,icon_text_y_offset
+server,0,0,12,5,rectangle,Web Server,■,1,1
+database,15,0,12,5,rectangle,Database,◆,6c,2c
+cache,30,0,12,5,rectangle,Redis Cache,◇,11,1
+queue,0,8,12,5,rectangle,Queue,□,1,4
+error,15,8,12,5,rectangle,Error,✗,6c,2c
+success,30,8,12,5,rectangle,Success,✓,6c,2c
+multi,0,16,12,5,rectangle,Multi,[ICON],6c,2c

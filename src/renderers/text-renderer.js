@@ -124,8 +124,86 @@ class TextRenderer {
      * @param {Object} node - Node to render
      */
     renderNodeLabels(node) {
-        // Render labels
+        // Render icon first (if present)
+        this.renderNodeIcon(node);
+
+        // Then render labels
         this.nodeRenderer.renderLabels(node);
+    }
+
+    /**
+     * Render icon text for node
+     * Uses icon_text, icon_text_x_offset, icon_text_y_offset fields
+     * Supports single characters (■) or multi-character strings ([ICON])
+     * @param {Object} node - Node to render
+     */
+    renderNodeIcon(node) {
+        // Check for icon_text field
+        if (!node.icon_text) {
+            return;
+        }
+
+        const iconText = String(node.icon_text);
+        const iconLength = iconText.length;
+
+        // Calculate position (adjusted for multi-character strings)
+        const iconRow = this.calculateIconRow(node);
+        const iconCol = this.calculateIconCol(node, iconLength);
+
+        // Place icon text character by character
+        for (let i = 0; i < iconLength; i++) {
+            this.canvas.setText(iconRow, iconCol + i, iconText[i]);
+        }
+    }
+
+    /**
+     * Calculate row position for icon
+     * Uses icon_text_y_offset or defaults to center
+     * @param {Object} node - Node object
+     * @returns {number} Row position
+     */
+    calculateIconRow(node) {
+        const offset = node.icon_text_y_offset;
+
+        // If offset provided, use it (relative to node.row)
+        if (offset !== undefined && offset !== null) {
+            // Parse offset: could be number, or string like "3c" for center
+            if (typeof offset === 'string' && offset.endsWith('c')) {
+                // Center position
+                return node.row + Math.floor(node.height / 2);
+            }
+            // Numeric offset from top
+            return node.row + Number(offset);
+        }
+
+        // Default to center
+        return node.row + Math.floor(node.height / 2);
+    }
+
+    /**
+     * Calculate column position for icon
+     * Uses icon_text_x_offset or defaults to center
+     * For multi-character strings, centers the entire string
+     * @param {Object} node - Node object
+     * @param {number} iconLength - Length of icon text in characters
+     * @returns {number} Column position
+     */
+    calculateIconCol(node, iconLength = 1) {
+        const offset = node.icon_text_x_offset;
+
+        // If offset provided, use it (relative to node.col)
+        if (offset !== undefined && offset !== null) {
+            // Parse offset: could be number, or string like "3c" for center
+            if (typeof offset === 'string' && offset.endsWith('c')) {
+                // Center position - center the entire string
+                return node.col + Math.floor((node.width - iconLength) / 2);
+            }
+            // Numeric offset from left
+            return node.col + Number(offset);
+        }
+
+        // Default to center - center the entire string
+        return node.col + Math.floor((node.width - iconLength) / 2);
     }
 
     /**

@@ -1,0 +1,5 @@
+name,x,y,width,height,shape,label,icon_text,icon_text_x_offset,icon_text_y_offset
+a,0,0,10,3,rectangle,,■,1,1
+b,12,0,10,3,rectangle,,◆,5c,1c
+c,24,0,10,3,rectangle,,◇,9,1
+d,0,5,12,3,rectangle,,[ICON],6c,1c

@@ -1,0 +1,73 @@
+═══════════════════════════════════════════════════════════════
+CJK CHARACTERS WITH ANSI CURSOR CONTROL
+═══════════════════════════════════════════════════════════════
+
+If CJK are EXACTLY 2 columns, ANSI can make them work!
+Check: Do pipes align? Is text positioned correctly?
+
+TEST 1: Reference - 2 spaces (baseline)
+┌──────┐
+│  Text│
+└──────┘
+
+TEST 2: Chinese with ANSI (2 columns)
+┌──────┐
+│[s漢[u[2CText│
+└──────┘
+
+TEST 3: Japanese Hiragana with ANSI
+┌──────┐
+│[sあ[u[2CText│
+└──────┘
+
+TEST 4: Japanese Katakana with ANSI
+┌──────┐
+│[sア[u[2CText│
+└──────┘
+
+TEST 5: Korean Hangul with ANSI
+┌──────┐
+│[s한[u[2CText│
+└──────┘
+
+TEST 6: Multiple CJK characters
+┌────────────┐
+│[s日[u[2C[s本[u[2C[s語[u[2CText│
+└────────────┘
+Expected: 日本語Text (Japanese Language Text)
+
+TEST 7: Grid alignment test
+0....5....10....15
+[s中[u[2C[s国[u[2C        X
+Expected: 中国 at 0-3, X at 15
+
+TEST 8: Mixed with 1-column symbols
+┌──────────┐
+│[s★[u[1C[s漢[u[2C[s●[u[1CText│
+└──────────┘
+Expected: ★漢●Text
+
+TEST 9: Box with centered CJK
+┌──────────┐
+│          │
+│    [s日[u[2C本   │
+│          │
+└──────────┘
+
+TEST 10: Fullwidth Latin (also 2-column)
+┌──────────┐
+│[sＡ[u[2C[sＢ[u[2C[sＣ[u[2CText│
+└──────────┘
+
+TEST 11: Numbers 一二三 (1,2,3)
+[s一[u[2C[s二[u[2C[s三[u[2C = 1,2,3
+
+TEST 12: Halfwidth Katakana (should be 1-column)
+┌──────┐
+│[sｱ[u[1CText│
+└──────┘
+
+═══════════════════════════════════════════════════════════════
+Which tests (1-12) work correctly?
+If CJK tests work, we can use them as 2-column characters!
+═══════════════════════════════════════════════════════════════
