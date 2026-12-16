@@ -99,6 +99,7 @@ class EdgeRenderer {
      * Render horizontal segment
      * Each position adds only the flag(s) for the actual line direction
      * Endpoints and waypoints get single direction, middles get both
+     * For dashed style, skips positions to create visual gaps
      * @private
      */
     renderHorizontalSegment(row, col1, col2, style, isFirstSegment = true, isLastSegment = true) {
@@ -132,6 +133,7 @@ class EdgeRenderer {
      * Render vertical segment
      * Each position adds only the flag(s) for the actual line direction
      * Endpoints and waypoints get single direction, middles get both
+     * For dashed style, skips positions to create visual gaps
      * @private
      */
     renderVerticalSegment(col, row1, row2, style, isFirstSegment = true, isLastSegment = true) {

@@ -1,0 +1,4 @@
+name,x,y,width,height,shape,stroke-width,fill,label
+A,0,0,1,1,rectangle,1,none,A
+B,3,0,1,1,rectangle,3,#cccccc,B
+C,0,2,1,1,rectangle,1,none,C

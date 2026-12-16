@@ -1,0 +1,5 @@
+from,to,label,start_anchor,end_anchor,path_type,waypoints
+A,B,Horiz First,e,w,--,
+A,B,With Offset,e,w,,"[{""position_of"":""start"",""x_offset"":""1 0:2"",""y_offset"":""0 1:2""}]"
+B,C,Vert First,s,n,|-,
+C,A,Auto,w,s,-|,

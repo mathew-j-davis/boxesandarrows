@@ -1,0 +1,129 @@
+CURRENT IMPLEMENTATION:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Light Dashed (╌ horizontal, ╎ vertical):
+┌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┐
+╎                    ╎
+╎   Light Dashed     ╎
+╎                    ╎
+└╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+
+Heavy Dashed (╍ horizontal, ╏ vertical):
+┏╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍┓
+╏                    ╏
+╏   Heavy Dashed     ╏
+╏                    ╏
+┗╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍┛
+
+Light Dotted (· horizontal, : vertical):
+┌····················┐
+:                    :
+:   Light Dotted     :
+:                    :
+└····················┘
+
+Heavy Dotted (· horizontal, : vertical - SAME AS LIGHT):
+┏····················┓
+:                    :
+:   Heavy Dotted     :
+:                    :
+┗····················┛
+
+
+ALTERNATIVE 1 - BOX DRAWING TRIPLE/QUAD DASH:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Light Dashed (┄ horizontal, ┆ vertical):
+┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐
+┆                    ┆
+┆   Light Dashed     ┆
+┆                    ┆
+└┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘
+
+Heavy Dashed (┅ horizontal, ┇ vertical):
+┏┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┓
+┇                    ┇
+┇   Heavy Dashed     ┇
+┇                    ┇
+┗┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┛
+
+
+ALTERNATIVE 2 - DIFFERENT DOT CHARACTERS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Light Dotted (∙ horizontal, : vertical):
+┌∙∙∙∙∙∙∙∙∙∙∙∙∙∙∙∙∙∙∙∙┐
+:                    :
+:   Light Dotted     :
+:                    :
+└∙∙∙∙∙∙∙∙∙∙∙∙∙∙∙∙∙∙∙∙┘
+
+Heavy Dotted (• horizontal, ⁚ vertical):
+┏••••••••••••••••••••┓
+⁚                    ⁚
+⁚   Heavy Dotted     ⁚
+⁚                    ⁚
+┗••••••••••••••••••••┛
+
+
+ALTERNATIVE 3 - HYPHEN/EQUALS FOR DASH:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Light Dashed (- horizontal, ¦ vertical):
+┌--------------------┐
+¦                    ¦
+¦   Light Dashed     ¦
+¦                    ¦
+└--------------------┘
+
+Heavy Dashed (= horizontal, ║ vertical):
+┏====================┓
+║                    ║
+║   Heavy Dashed     ║
+║                    ║
+┗====================┛
+
+
+ALTERNATIVE 4 - BULLET POINTS FOR DOTS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Light Dotted (‧ horizontal, : vertical):
+┌‧‧‧‧‧‧‧‧‧‧‧‧‧‧‧‧‧‧‧‧┐
+:                    :
+:   Light Dotted     :
+:                    :
+└‧‧‧‧‧‧‧‧‧‧‧‧‧‧‧‧‧‧‧‧┘
+
+Heavy Dotted (● horizontal, ꞉ vertical):
+┏●●●●●●●●●●●●●●●●●●●●┓
+꞉                    ꞉
+꞉   Heavy Dotted     ꞉
+꞉                    ꞉
+┗●●●●●●●●●●●●●●●●●●●●┛
+
+
+ALTERNATIVE 5 - SPACED DOTS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Light Dotted (· with spaces, : with spaces):
+┌· · · · · · · · · ·┐
+:                    :
+:   Light Dotted     :
+:                    :
+└· · · · · · · · · ·┘
+
+Heavy Dotted (• with spaces, : with spaces):
+┏• • • • • • • • • •┓
+:                    :
+:   Heavy Dotted     :
+:                    :
+┗• • • • • • • • • •┛
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+CHARACTER REFERENCE:
+Current:  ╌ (U+254C), ╍ (U+254D), ╎ (U+254E), ╏ (U+254F), · (U+00B7), : (U+003A)
+Alt 1:    ┄ (U+2504), ┅ (U+2505), ┆ (U+2506), ┇ (U+2507)
+Alt 2:    ∙ (U+2219), • (U+2022), ⁚ (U+205A)
+Alt 3:    - (U+002D), = (U+003D), ¦ (U+00A6), ║ (U+2551)
+Alt 4:    ‧ (U+2027), ● (U+25CF), ꞉ (U+A789)

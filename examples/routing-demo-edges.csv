@@ -1,0 +1,6 @@
+from,to,label,start_anchor,end_anchor,path_type,waypoints,stroke-width,stroke-dasharray,start_arrow,end_arrow
+server,db,Query,e,w,--,,2,,dot,arrow
+db,server,Result,w,e,--,"[{""position_of"":""start"",""x_offset"":""0"",""y_offset"":""1c""},{""position_of"":""end"",""x_offset"":""0"",""y_offset"":""1c""}]",1,5 2,dot,arrow
+server,cache,Write,s,w,|-,"",1,,dot,arrow
+cache,db,Lookup,e,s,--,"[{""position_of"":""cache.e"",""x_offset"":""3c"",""y_offset"":""0""}]",3,,dot,arrow
+queue,db,Store,n,s,|-,,2,,dot,arrow

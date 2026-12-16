@@ -1,0 +1,9 @@
+name,x,y,width,height,shape,style,stroke-width,fill,label,text_padding
+ls1,0,0,3,1.5,rectangle,solid,1,none,LIGHT SOLID,0.5c
+ls2,4,0,3,1.5,rectangle,solid,1,none,,0.5c
+ld1,0,2.5,3,1.5,rectangle,dashed,1,none,LIGHT DASHED,0.5c
+ld2,4,2.5,3,1.5,rectangle,dashed,1,none,,0.5c
+hs1,0,5,3,1.5,rectangle,thick,3,none,HEAVY SOLID,0.5c
+hs2,4,5,3,1.5,rectangle,thick,3,none,,0.5c
+hd1,0,7.5,3,1.5,rectangle,thick-dashed,3,none,HEAVY DASHED,0.5c
+hd2,4,7.5,3,1.5,rectangle,thick-dashed,3,none,,0.5c

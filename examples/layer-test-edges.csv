@@ -1,0 +1,3 @@
+from,to,label,start_anchor,end_anchor,stroke-width,stroke-dasharray
+A,B,TESTLABEL,e,w,1,
+C,A,UpEdge,n,s,3,5 2

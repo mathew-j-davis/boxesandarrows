@@ -1,0 +1,5 @@
+name,x,y,width,height,shape,style,stroke-width,fill,label,text_padding
+n1,0,0,3,1.5,rectangle,solid,1,none,Light Solid Node,0.5c
+n2,4,0,3,1.5,rectangle,dashed,1,none,Light Dashed Node,0.5c
+n3,0,3,3,1.5,rectangle,thick,3,none,Heavy Solid Node,0.5c
+n4,4,3,3,1.5,rectangle,thick-dashed,3,none,Heavy Dashed Node,0.5c

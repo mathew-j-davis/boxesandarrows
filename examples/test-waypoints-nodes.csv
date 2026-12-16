@@ -1,0 +1,4 @@
+name,x,y,width,height,padding,text_padding,shape,stroke,stroke-width,fill,label,textcolor,anchor
+A,0,0,2,1,0,0,rectangle,#0066cc,2,none,Node A,,nw
+B,4,0,2,1,0,0,rectangle,#cc0000,2,none,Node B,,nw
+C,2,3,2,1,0,0,rectangle,#009900,2,none,Node C,,nw

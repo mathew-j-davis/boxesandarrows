@@ -1,0 +1,5 @@
+from,to,label,start_anchor,end_anchor,path_type,style,stroke-width,start_arrow,end_arrow,waypoints
+n1,n2,,e,w,--,solid,1,,arrow,
+n2,n4,,s,n,|-,dashed,1,,arrow,
+n4,n3,,w,e,--,thick-dashed,3,,arrow,
+n3,n1,,n,s,|-,thick,3,,arrow,

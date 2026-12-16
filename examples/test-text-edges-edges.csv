@@ -1,0 +1,4 @@
+from,to,label,start_anchor,end_anchor
+A,B,Edge 1,e,w
+B,C,Edge 2,s,n
+C,A,Edge 3,w,s

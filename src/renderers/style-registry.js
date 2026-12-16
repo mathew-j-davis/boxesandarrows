@@ -123,11 +123,13 @@ class StyleRegistry {
      * @private
      */
     _registerDefaultLayers() {
-        // Solid has higher priority than dashed
+        // Solid has higher priority than dashed/dotted
         this.registerLayer(new StyleLayer('solid-light', 'solid', 'light', 100));
         this.registerLayer(new StyleLayer('solid-heavy', 'solid', 'heavy', 100));
         this.registerLayer(new StyleLayer('dashed-light', 'dashed', 'light', 50));
         this.registerLayer(new StyleLayer('dashed-heavy', 'dashed', 'heavy', 50));
+        this.registerLayer(new StyleLayer('dotted-light', 'dotted', 'light', 50));
+        this.registerLayer(new StyleLayer('dotted-heavy', 'dotted', 'heavy', 50));
     }
 
     /**
@@ -174,53 +176,109 @@ class StyleRegistry {
         let solidHeavyFlags = BoxFlags.SPACE;
         let dashedLightFlags = BoxFlags.SPACE;
         let dashedHeavyFlags = BoxFlags.SPACE;
+        let dottedLightFlags = BoxFlags.SPACE;
+        let dottedHeavyFlags = BoxFlags.SPACE;
 
         for (const [layerName, flags] of layerFlags.entries()) {
             const layer = this.getLayer(layerName);
             if (!layer) continue;
 
-            if (layer.isSolid() && layer.isLight()) {
+            if (layer.pattern === 'solid' && layer.isLight()) {
                 solidLightFlags |= flags;
-            } else if (layer.isSolid() && layer.isHeavy()) {
+            } else if (layer.pattern === 'solid' && layer.isHeavy()) {
                 solidHeavyFlags |= flags;
-            } else if (layer.isDashed() && layer.isLight()) {
+            } else if (layer.pattern === 'dashed' && layer.isLight()) {
                 dashedLightFlags |= flags;
-            } else if (layer.isDashed() && layer.isHeavy()) {
+            } else if (layer.pattern === 'dashed' && layer.isHeavy()) {
                 dashedHeavyFlags |= flags;
+            } else if (layer.pattern === 'dotted' && layer.isLight()) {
+                dottedLightFlags |= flags;
+            } else if (layer.pattern === 'dotted' && layer.isHeavy()) {
+                dottedHeavyFlags |= flags;
             }
         }
 
-        // Merge solid and dashed for final rendering
-        const finalLight = solidLightFlags | dashedLightFlags;
-        const finalHeavy = solidHeavyFlags | dashedHeavyFlags;
+        // Merge solid, dashed, and dotted for final rendering
+        const finalLight = solidLightFlags | dashedLightFlags | dottedLightFlags;
+        const finalHeavy = solidHeavyFlags | dashedHeavyFlags | dottedHeavyFlags;
 
         // If nothing, return space
         if (finalLight === BoxFlags.SPACE && finalHeavy === BoxFlags.SPACE) {
             return ' ';
         }
 
-        // Check for PURE dashed segments (no solid, no intersections)
-        // These get special dashed characters instead of normal lines
-        if (solidLightFlags === BoxFlags.SPACE && solidHeavyFlags === BoxFlags.SPACE) {
-            // Pure horizontal light dashed
-            if (dashedLightFlags === BoxFlags.HORIZONTAL && dashedHeavyFlags === BoxFlags.SPACE) {
-                return '╴';
-            }
+        // Check for straight dashed segments
+        // Use dashed box-drawing characters: ╌ ╍ ╎ ╏
+        // These characters are already visually dashed, so no position-based gaps needed
 
-            // Pure vertical light dashed
-            if (dashedLightFlags === BoxFlags.VERTICAL && dashedHeavyFlags === BoxFlags.SPACE) {
-                return '╎';
-            }
+        // Horizontal light dashed - has any horizontal dashed flags, no vertical in final
+        const hasHorizontalDashedLight = (dashedLightFlags & BoxFlags.HORIZONTAL) !== 0;
+        const finalIsHorizontalOnly = (finalLight & BoxFlags.VERTICAL) === 0 && (finalHeavy & BoxFlags.VERTICAL) === 0;
 
-            // Pure horizontal heavy dashed
-            if (dashedHeavyFlags === BoxFlags.HORIZONTAL && dashedLightFlags === BoxFlags.SPACE) {
-                return '╸';
-            }
+        if (hasHorizontalDashedLight && finalIsHorizontalOnly && finalLight !== 0) {
+            return '╌'; // U+254C BOX DRAWINGS LIGHT DOUBLE DASH HORIZONTAL
+        }
 
-            // Pure vertical heavy dashed
-            if (dashedHeavyFlags === BoxFlags.VERTICAL && dashedLightFlags === BoxFlags.SPACE) {
-                return '╏';
-            }
+        // Horizontal heavy dashed - has any horizontal dashed flags, no vertical in final
+        const hasHorizontalDashedHeavy = (dashedHeavyFlags & BoxFlags.HORIZONTAL) !== 0;
+        const finalHasNoVertical = (finalLight & BoxFlags.VERTICAL) === 0 && (finalHeavy & BoxFlags.VERTICAL) === 0;
+
+        if (hasHorizontalDashedHeavy && finalHasNoVertical && finalHeavy !== 0) {
+            return '╍'; // U+254D BOX DRAWINGS HEAVY DOUBLE DASH HORIZONTAL
+        }
+
+        // Vertical light dashed - has any vertical dashed flags, no horizontal in final
+        const hasVerticalDashedLight = (dashedLightFlags & BoxFlags.VERTICAL) !== 0;
+        const finalIsVerticalOnly = (finalLight & BoxFlags.HORIZONTAL) === 0 && (finalHeavy & BoxFlags.HORIZONTAL) === 0;
+
+        if (hasVerticalDashedLight && finalIsVerticalOnly && finalLight !== 0) {
+            return '╎'; // U+254E BOX DRAWINGS LIGHT DOUBLE DASH VERTICAL
+        }
+
+        // Vertical heavy dashed - has any vertical dashed flags, no horizontal in final
+        const hasVerticalDashedHeavy = (dashedHeavyFlags & BoxFlags.VERTICAL) !== 0;
+        const finalHasNoHorizontal = (finalLight & BoxFlags.HORIZONTAL) === 0 && (finalHeavy & BoxFlags.HORIZONTAL) === 0;
+
+        if (hasVerticalDashedHeavy && finalHasNoHorizontal && finalHeavy !== 0) {
+            return '╏'; // U+254F BOX DRAWINGS HEAVY DOUBLE DASH VERTICAL
+        }
+
+        // Check for dotted segments
+        // Heavy dotted: continuous · (horizontal) : (vertical)
+        // Light dotted: spaced dots with gaps between them
+
+        // Horizontal heavy dotted - continuous dots
+        const hasHorizontalDottedHeavy = (dottedHeavyFlags & BoxFlags.HORIZONTAL) !== 0;
+        const finalIsHorizontalOnlyHeavy = (finalLight & BoxFlags.VERTICAL) === 0 && (finalHeavy & BoxFlags.VERTICAL) === 0;
+
+        if (hasHorizontalDottedHeavy && finalIsHorizontalOnlyHeavy && finalHeavy !== 0) {
+            return '·'; // U+00B7 MIDDLE DOT - continuous
+        }
+
+        // Vertical heavy dotted - continuous colons
+        const hasVerticalDottedHeavy = (dottedHeavyFlags & BoxFlags.VERTICAL) !== 0;
+        const finalIsVerticalOnlyHeavy = (finalLight & BoxFlags.HORIZONTAL) === 0 && (finalHeavy & BoxFlags.HORIZONTAL) === 0;
+
+        if (hasVerticalDottedHeavy && finalIsVerticalOnlyHeavy && finalHeavy !== 0) {
+            return ':'; // U+003A COLON - continuous
+        }
+
+        // Horizontal light dotted - spaced dots with gaps
+        const hasHorizontalDottedLight = (dottedLightFlags & BoxFlags.HORIZONTAL) !== 0;
+        const finalIsHorizontalOnlyLight = (finalLight & BoxFlags.VERTICAL) === 0 && (finalHeavy & BoxFlags.VERTICAL) === 0;
+
+        if (hasHorizontalDottedLight && finalIsHorizontalOnlyLight && finalLight !== 0) {
+            const pattern = col % 2; // 1 on, 1 off
+            if (pattern === 1) return ' '; // Gap
+            return '·'; // U+00B7 MIDDLE DOT
+        }
+
+        // Vertical light dotted - continuous dots (no gaps)
+        const hasVerticalDottedLight = (dottedLightFlags & BoxFlags.VERTICAL) !== 0;
+        const finalIsVerticalOnlyLight = (finalLight & BoxFlags.HORIZONTAL) === 0 && (finalHeavy & BoxFlags.HORIZONTAL) === 0;
+
+        if (hasVerticalDottedLight && finalIsVerticalOnlyLight && finalLight !== 0) {
+            return '·'; // U+00B7 MIDDLE DOT - continuous
         }
 
         // Use character set to look up final character
